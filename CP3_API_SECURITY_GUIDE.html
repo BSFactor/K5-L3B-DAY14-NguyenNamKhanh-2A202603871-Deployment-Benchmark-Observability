@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CP3 — Hướng Dẫn Chi Tiết Part 4: API Security</title>
+  <style>
+    :root {
+      --bg: #0f172a; --surface: #1e293b; --surface-2: #273549;
+      --border: #334155; --text: #f1f5f9; --muted: #94a3b8;
+      --accent: #38bdf8; --accent-2: #818cf8;
+      --green: #34d399; --amber: #fbbf24; --red: #f87171;
+      --code-bg: #0b1120;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.65; padding: 24px 16px 64px; }
+    .container { max-width: 1040px; margin: 0 auto; }
+    header { background: linear-gradient(135deg,#1e293b,#0f172a); border: 1px solid var(--border); border-radius: 16px; padding: 26px 30px; margin-bottom: 20px; }
+    header h1 { font-size: 1.7rem; background: linear-gradient(90deg,var(--accent),var(--accent-2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 8px; }
+    header p { color: var(--muted); font-size: 0.95rem; }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .badge { padding: 4px 11px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; background: rgba(56,189,248,.15); color: var(--accent); border: 1px solid rgba(56,189,248,.35); }
+    .badge.green { background: rgba(52,211,153,.15); color: var(--green); border-color: rgba(52,211,153,.35); }
+    .badge.amber { background: rgba(251,191,36,.15); color: var(--amber); border-color: rgba(251,191,36,.35); }
+    .badge.red { background: rgba(248,113,113,.15); color: var(--red); border-color: rgba(248,113,113,.35); }
+
+    nav.toc { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+    nav.toc a { text-decoration: none; color: var(--accent); background: var(--surface); border: 1px solid var(--border); padding: 6px 12px; border-radius: 999px; font-size: 0.84rem; }
+    nav.toc a:hover { background: var(--surface-2); border-color: var(--accent); }
+
+    section { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 24px 28px; margin-bottom: 20px; }
+    section h2 { font-size: 1.25rem; color: var(--accent); margin-bottom: 14px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+    section h3 { font-size: 1.05rem; color: var(--text); margin: 18px 0 8px; }
+    p, li { color: #cbd5e1; font-size: 0.94rem; }
+    ul, ol { padding-left: 20px; margin-bottom: 10px; }
+    li { margin-bottom: 6px; }
+
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--code-bg); color: #7dd3fc; padding: 2px 6px; border-radius: 5px; font-size: 0.86em; }
+    pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; overflow-x: auto; margin: 10px 0 14px; font-size: 0.84rem; color: #e2e8f0; line-height: 1.6; }
+    .comment { color: #64748b; }
+    .hl-green { color: var(--green); }
+    .hl-amber { color: var(--amber); }
+    .hl-red { color: var(--red); }
+
+    .term-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin: 14px 0; }
+    .term-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+    .term-card h4 { color: var(--green); font-size: 0.98rem; margin-bottom: 6px; }
+    .term-card p { font-size: 0.88rem; }
+
+    .file-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; margin: 14px 0; }
+    .file-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+    .file-card h4 { color: var(--amber); font-size: 0.9rem; font-family: monospace; margin-bottom: 6px; }
+    .file-card p { font-size: 0.87rem; }
+
+    .step { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; margin-bottom: 16px; }
+    .step-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+    .step-title { font-size: 1.08rem; font-weight: 700; color: var(--text); }
+
+    .expected { background: rgba(52,211,153,.08); border-left: 4px solid var(--green); padding: 12px 16px; border-radius: 6px; margin-top: 12px; }
+    .expected strong { color: var(--green); display: block; margin-bottom: 4px; }
+    .warn { background: rgba(251,191,36,.08); border-left: 4px solid var(--amber); padding: 12px 16px; border-radius: 8px; margin: 12px 0; }
+    .warn strong { color: var(--amber); display: block; margin-bottom: 4px; }
+    .danger { background: rgba(248,113,113,.08); border-left: 4px solid var(--red); padding: 12px 16px; border-radius: 8px; margin: 12px 0; }
+    .danger strong { color: var(--red); display: block; margin-bottom: 4px; }
+
+    table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 0.9rem; }
+    th, td { border: 1px solid var(--border); padding: 10px 12px; text-align: left; vertical-align: top; }
+    th { background: var(--surface-2); color: var(--text); font-weight: 600; }
+    tr:nth-child(even) td { background: rgba(15,23,42,.25); }
+
+    .flow { background: var(--code-bg); border: 1px dashed var(--border); border-radius: 10px; padding: 16px; font-family: monospace; color: var(--green); margin: 12px 0; font-size: 0.88rem; line-height: 1.8; }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <h1>CP3 · Hướng Dẫn Chi Tiết Part 4: API Security</h1>
+    <p>Bảo vệ AI Agent khỏi truy cập trái phép, gọi quá nhanh và tiêu hết ngân sách LLM. Giải thích đầy đủ <strong>thuật ngữ</strong>, <strong>từng file</strong>, <strong>các bước chạy</strong> và <strong>output mong đợi</strong>.</p>
+    <div class="badges">
+      <span class="badge">Thời gian: 1:00 → 1:25 (25 phút)</span>
+      <span class="badge green">Điểm: 8 điểm</span>
+      <span class="badge amber">Thư mục: 04-api-gateway/</span>
+    </div>
+  </header>
+
+  <nav class="toc">
+    <a href="#kien-thuc">1. Kiến thức nền</a>
+    <a href="#file">2. Giải thích từng file</a>
+    <a href="#ex41">3. Exercise 4.1 — API Key</a>
+    <a href="#ex42">4. Exercise 4.2 — JWT</a>
+    <a href="#ex43">5. Exercise 4.3 — Rate Limit</a>
+    <a href="#ex44">6. Exercise 4.4 — Cost Guard</a>
+    <a href="#output">7. Output nộp bài</a>
+  </nav>
+
+  <!-- KIẾN THỨC NỀN -->
+  <section id="kien-thuc">
+    <h2>1. Kiến thức nền — Thuật ngữ quan trọng</h2>
+    <div class="term-grid">
+      <div class="term-card">
+        <h4>API Key</h4>
+        <p>Một chuỗi bí mật (string) gửi kèm mỗi request để xác minh danh tính. Đơn giản nhất: client đính vào header <code>X-API-Key: xxx</code>. Ưu điểm: đơn giản. Nhược điểm: không có thông tin user, hết hạn thủ công.</p>
+      </div>
+      <div class="term-card">
+        <h4>JWT (JSON Web Token)</h4>
+        <p>Token tự chứa thông tin (username, role, hết hạn). Gồm 3 phần: <code>header.payload.signature</code> — server ký bằng secret key, không cần lưu vào DB. Client gửi kèm header <code>Authorization: Bearer &lt;token&gt;</code>.</p>
+      </div>
+      <div class="term-card">
+        <h4>Rate Limiting</h4>
+        <p>Giới hạn số request mỗi user gửi trong 1 khoảng thời gian. Mục tiêu: bảo vệ <strong>tốc độ</strong> server, chống abuse. Vượt giới hạn → HTTP <code>429 Too Many Requests</code>.</p>
+      </div>
+      <div class="term-card">
+        <h4>Sliding Window (Algorithm)</h4>
+        <p>Thuật toán rate limit: với mỗi request, nhìn lại 60 giây vừa qua, đếm số request trong cửa sổ đó. Nếu ≥ limit → từ chối. Chính xác hơn "fixed window" (không bị burst tại boundary).</p>
+      </div>
+      <div class="term-card">
+        <h4>Cost Guard</h4>
+        <p>Giới hạn chi phí token LLM mỗi user gửi mỗi ngày. Mục tiêu: bảo vệ <strong>tiền</strong> (tránh bill bất ngờ từ OpenAI/Gemini). Vượt ngân sách → HTTP <code>402 Payment Required</code>.</p>
+      </div>
+      <div class="term-card">
+        <h4>HTTP Status Code quan trọng</h4>
+        <p>
+          <code>200</code> OK — thành công<br>
+          <code>401</code> Unauthorized — thiếu hoặc sai token/key<br>
+          <code>403</code> Forbidden — có token nhưng không đủ quyền<br>
+          <code>429</code> Too Many Requests — vượt rate limit<br>
+          <code>402</code> Payment Required — vượt budget
+        </p>
+      </div>
+    </div>
+
+    <h3>So sánh: Rate Limit vs Cost Guard</h3>
+    <table>
+      <tr><th></th><th>Rate Limit</th><th>Cost Guard</th></tr>
+      <tr><td><strong>Bảo vệ</strong></td><td>Tốc độ — số request/phút</td><td>Tiền — chi phí token/ngày</td></tr>
+      <tr><td><strong>Đơn vị đo</strong></td><td>Số request (integer)</td><td>USD (float, tính từ token)</td></tr>
+      <tr><td><strong>HTTP khi vượt</strong></td><td><code>429</code></td><td><code>402</code></td></tr>
+      <tr><td><strong>Reset theo</strong></td><td>Cửa sổ 60 giây (sliding)</td><td>Mỗi ngày (midnight UTC)</td></tr>
+      <tr><td><strong>Vì sao cần cả 2?</strong></td><td colspan="2">Rate limit không ngăn được 1 request dài gọi nhiều token (vẫn tốn tiền). Cost guard không ngăn được 1000 request rác (vẫn gây lag). Cần cả hai.</td></tr>
+    </table>
+
+    <h3>Flow bảo mật của bản production</h3>
+    <div class="flow">
+Request đến
+    ↓
+[Middleware] Thêm Security Headers (X-Frame-Options, X-XSS-Protection...)
+    ↓
+[Endpoint /ask] verify_token(JWT) → 401 nếu không có / sai token
+    ↓
+[rate_limiter] check(username) → 429 nếu vượt 10 req/phút
+    ↓
+[cost_guard] check_budget(username) → 402 nếu vượt $1/ngày
+    ↓
+[Mock LLM] ask(question) → câu trả lời
+    ↓
+[cost_guard] record_usage() → ghi nhận token đã dùng
+    ↓
+Response 200 OK
+    </div>
+  </section>
+
+  <!-- GIẢI THÍCH FILE -->
+  <section id="file">
+    <h2>2. Giải thích từng file trong <code>04-api-gateway/</code></h2>
+
+    <h3>Bản <code>develop/</code> — API Key đơn giản</h3>
+    <div class="file-grid">
+      <div class="file-card">
+        <h4>develop/app.py</h4>
+        <p>Agent FastAPI. Dùng <code>APIKeyHeader</code> của FastAPI để bắt header <code>X-API-Key</code>. Hàm <code>verify_api_key()</code> là Dependency được inject vào endpoint <code>POST /ask</code>. API key đọc từ biến môi trường <code>AGENT_API_KEY</code>.</p>
+      </div>
+      <div class="file-card">
+        <h4>develop/requirements.txt</h4>
+        <p>Danh sách thư viện cần thiết: <code>fastapi</code>, <code>uvicorn</code>, <code>python-multipart</code>. Chạy <code>pip install -r requirements.txt</code> trước khi dùng.</p>
+      </div>
+    </div>
+
+    <h3>Bản <code>production/</code> — JWT + Rate Limit + Cost Guard</h3>
+    <div class="file-grid">
+      <div class="file-card">
+        <h4>production/app.py</h4>
+        <p>Tích hợp cả 3 lớp bảo vệ. Endpoint <code>POST /auth/token</code> (public) nhận username/password, trả về JWT. Endpoint <code>POST /ask</code> (protected) yêu cầu JWT hợp lệ, kiểm tra rate limit và cost guard trước khi gọi LLM.</p>
+      </div>
+      <div class="file-card">
+        <h4>production/auth.py</h4>
+        <p>Logic xác thực: hàm <code>authenticate_user()</code> kiểm tra username/password, <code>create_token()</code> tạo JWT bằng thư viện <code>python-jose</code>, <code>verify_token()</code> giải mã và xác thực JWT từ header <code>Authorization</code>.</p>
+      </div>
+      <div class="file-card">
+        <h4>production/rate_limiter.py</h4>
+        <p>Class <code>RateLimiter</code> dùng thuật toán <strong>Sliding Window</strong>: lưu timestamp của mỗi request vào <code>deque</code> (hàng đợi 2 đầu). Mỗi lần check, loại bỏ timestamp cũ &gt; 60s, đếm còn lại. Có 2 tier: <code>rate_limiter_user</code> (10 req/phút) và <code>rate_limiter_admin</code> (100 req/phút).</p>
+      </div>
+      <div class="file-card">
+        <h4>production/cost_guard.py</h4>
+        <p>Class <code>CostGuard</code>: đếm token mỗi user dùng, tính chi phí dựa trên giá GPT-4o-mini (<code>$0.15/1M input, $0.60/1M output</code>). Block khi vượt <code>$1/ngày/user</code> (→ 402) hoặc <code>$10/ngày global</code> (→ 503). Warning khi đạt 80% budget.</p>
+      </div>
+    </div>
+
+    <div class="warn">
+      <strong>⚠️ Lưu ý K5 quan trọng:</strong>
+      <ul>
+        <li>Bản production: tài khoản test là <code>student / demo123</code> (giới hạn 10 req/phút), <strong>KHÔNG phải</strong> <code>admin / secret</code> như ghi trong <code>CODE_LAB.md</code>.</li>
+        <li>Lấy token tại <code>POST /auth/token</code>, <strong>KHÔNG phải</strong> <code>POST /token</code>.</li>
+        <li>Tắt bản <code>develop</code> (Ctrl+C) trước khi bật bản <code>production</code> (cùng cổng 8000).</li>
+        <li>Dùng <code>curl -i</code> để thấy cả headers + mã HTTP trong output.</li>
+        <li><strong>Che token</strong> trước khi paste vào <code>MISSION_ANSWERS.md</code> (ví dụ: <code>eyJhbGciOi...XXXXXX</code>).</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- EXERCISE 4.1 -->
+  <section id="ex41">
+    <h2>3. Exercise 4.1 — API Key Authentication</h2>
+
+    <div class="step">
+      <div class="step-header">
+        <span class="step-title">Bước 1: Chạy bản develop</span>
+        <span class="badge amber">04-api-gateway/develop/</span>
+      </div>
+      <pre><span class="comment"># Di chuyển vào thư mục develop</span>
+cd 04-api-gateway/develop
+
+<span class="comment"># Cài thư viện (nếu chưa có)</span>
+pip install -r requirements.txt
+
+<span class="comment"># Chạy server với API key đặt qua biến môi trường</span>
+<span class="hl-green">AGENT_API_KEY=secret-key-123 python app.py</span></pre>
+    </div>
+
+    <div class="step">
+      <div class="step-header">
+        <span class="step-title">Bước 2: Test 2 trường hợp — không key và có key</span>
+      </div>
+      <pre><span class="comment"># Trường hợp 1: Gọi KHÔNG có key → phải ra 401</span>
+curl -i -X POST http://localhost:8000/ask \
+  -H "Content-Type: application/json" \
+  -d '{"question": "Hello"}'
+
+<span class="comment"># Trường hợp 2: Gọi CÓ key đúng → phải ra 200</span>
+curl -i -X POST http://localhost:8000/ask \
+  -H "X-API-Key: secret-key-123" \
+  -H "Content-Type: application/json" \
+  -d '{"question": "Hello"}'</pre>
+      <div class="expected">
+        <strong>Output mong đợi:</strong>
+        <ul>
+          <li>Không có key → <code>HTTP/1.1 401 Unauthorized</code> + body <code>{"detail":"Missing API key..."}</code></li>
+          <li>Có key đúng → <code>HTTP/1.1 200 OK</code> + body <code>{"question":"Hello","answer":"..."}</code></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-header">
+        <span class="step-title">Bước 3: Trả lời 3 câu hỏi vào MISSION_ANSWERS.md</span>
+      </div>
+      <ul>
+        <li><strong>API key được check ở đâu?</strong> Hàm <code>verify_api_key()</code> (dòng 39–54 của <code>develop/app.py</code>) — là Dependency được inject vào <code>POST /ask</code> qua <code>Depends(verify_api_key)</code>.</li>
+        <li><strong>Điều gì xảy ra nếu sai key?</strong> <code>HTTPException(status_code=401)</code> hoặc <code>403</code> tùy không có key hay sai key.</li>
+        <li><strong>Làm sao rotate key?</strong> Đổi giá trị biến môi trường <code>AGENT_API_KEY</code> rồi restart server — không cần sửa code.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- EXERCISE 4.2 -->
+  <section id="ex42">
+    <h2>4. Exercise 4.2 — JWT Authentication</h2>
+
+    <div class="step">
+      <div class="step-header">
+        <span class="step-title">Bước 1: Tắt develop, chạy bản production</span>
+        <span class="badge amber">04-api-gateway/production/</span>
+      </div>
+      <pre><span class="comment"># Ctrl+C để tắt bản develop trước</span>
+cd ../production   <span class="comment"># (hoặc cd 04-api-gateway/production từ gốc repo)</span>
+pip install -r requirements.txt
+python app.py</pre>
+    </div>
+
+    <div class="step">
+      <div class="step-header">
+        <span class="step-title">Bước 2: Lấy JWT Token</span>
+      </div>
+      <pre><span class="comment"># Dùng tài khoản student/demo123 (K5 không dùng admin/secret)</span>
+curl -i -X POST http://localhost:8000/auth/token \
+  -H "Content-Type: application/json" \
+  -d '{"username": "student", "password": "demo123"}'</pre>
+      <div class="expected">
+        <strong>Output mong đợi:</strong>
+        <pre>{
+  "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.xxx.yyy",
+  "token_type": "bearer",
+  "expires_in_minutes": 60
+}</pre>
+        Lưu token vào biến shell: <code>TOKEN="eyJhbGciOi..."</code>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-header">
+        <span class="step-title">Bước 3: Dùng token gọi API</span>
+      </div>
+      <pre>TOKEN="&lt;dán token vào đây&gt;"
+
+<span class="comment"># Gọi với token hợp lệ → 200</span>
+curl -i -X POST http://localhost:8000/ask \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"question": "What is JWT?"}'
+
+<span class="comment"># Gọi không có token → 401</span>
+curl -i -X POST http://localhost:8000/ask \
+  -H "Content-Type: application/json" \
+  -d '{"question": "Hello"}'</pre>
+    </div>
+  </section>
+
+  <!-- EXERCISE 4.3 -->
+  <section id="ex43">
+    <h2>5. Exercise 4.3 — Rate Limiting</h2>
+
+    <div class="step">
+      <div class="step-header">
+        <span class="step-title">Vẫn dùng bản production đang chạy ở Exercise 4.2</span>
+      </div>
+      <p>Tài khoản <code>student</code> bị giới hạn <strong>10 request/phút</strong>. Chạy vòng lặp 15 lần để kích hoạt <code>429</code>:</p>
+      <pre>TOKEN="&lt;token từ bước 4.2&gt;"
+
+for i in $(seq 1 15); do
+  echo -n "Request $i: "
+  curl -i -s -o /dev/null -w "%{http_code}\n" \
+    -X POST http://localhost:8000/ask \
+    -H "Authorization: Bearer $TOKEN" \
+    -H "Content-Type: application/json" \
+    -d "{\"question\": \"Test $i\"}"
+done</pre>
+      <div class="expected">
+        <strong>Output mong đợi:</strong>
+        <pre>Request 1: 200
+Request 2: 200
+...
+Request 10: 200
+Request 11: 429     ← vượt rate limit
+Request 12: 429
+...</pre>
+        Lấy full output của 1 request bị 429 (kèm headers) và dán vào <code>MISSION_ANSWERS.md</code>:
+        <pre>curl -i -X POST http://localhost:8000/ask \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"question": "Trigger 429"}'</pre>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-header">
+        <span class="step-title">Trả lời 3 câu hỏi vào MISSION_ANSWERS.md</span>
+      </div>
+      <ul>
+        <li><strong>Algorithm?</strong> Sliding Window Counter (xem <code>rate_limiter.py</code> dòng 7–10).</li>
+        <li><strong>Limit?</strong> User: <strong>10 req/phút</strong> (<code>rate_limiter_user</code>). Admin: <strong>100 req/phút</strong> (<code>rate_limiter_admin</code>).</li>
+        <li><strong>Làm sao admin bypass?</strong> Khi role trong JWT là <code>admin</code>, endpoint dùng <code>rate_limiter_admin</code> thay vì <code>rate_limiter_user</code> (dòng 141 của <code>app.py</code>).</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- EXERCISE 4.4 -->
+  <section id="ex44">
+    <h2>6. Exercise 4.4 — Cost Guard</h2>
+
+    <div class="step">
+      <div class="step-header">
+        <span class="step-title">Hiểu cách hoạt động của Cost Guard trong production</span>
+      </div>
+      <p>Đọc <code>04-api-gateway/production/cost_guard.py</code>. Cơ chế:</p>
+      <ul>
+        <li>Mỗi request đến <code>POST /ask</code>, hàm <code>check_budget(username)</code> chạy <strong>trước</strong> khi gọi LLM.</li>
+        <li>Nếu user đã tiêu ≥ <code>$1.0/ngày</code> → trả về <code>402 Payment Required</code>.</li>
+        <li>Sau khi LLM trả lời, <code>record_usage()</code> cộng dồn token vào bản ghi của user.</li>
+        <li>Chi phí tính theo giá GPT-4o-mini: <code>$0.15/1M input tokens</code>, <code>$0.60/1M output tokens</code>.</li>
+        <li>Budget reset mỗi ngày (dựa trên trường <code>day</code> trong <code>UsageRecord</code>).</li>
+        <li>Ngoài ra còn có global budget <code>$10/ngày</code>: nếu tổng mọi user vượt → <code>503 Service Unavailable</code>.</li>
+      </ul>
+      <pre><span class="comment"># Xem usage của bản thân (sau khi đã gọi vài request)</span>
+curl -s http://localhost:8000/me/usage \
+  -H "Authorization: Bearer $TOKEN" | python3 -m json.tool</pre>
+      <div class="expected">
+        <strong>Output mong đợi:</strong>
+        <pre>{
+  "user_id": "student",
+  "date": "2026-11-26",
+  "requests": 5,
+  "input_tokens": 50,
+  "output_tokens": 80,
+  "cost_usd": 0.0001,
+  "budget_usd": 1.0,
+  "budget_remaining_usd": 0.9999,
+  "budget_used_pct": 0.1
+}</pre>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-header">
+        <span class="step-title">Giải thích vào MISSION_ANSWERS.md</span>
+      </div>
+      <p>Viết 3–5 câu giải thích cách cost guard hoạt động, ví dụ:</p>
+      <ul>
+        <li>Cost guard đếm <strong>token</strong> (không phải request) vì 1 câu hỏi dài có thể tốn gấp 10× câu ngắn.</li>
+        <li><strong>Rate limit</strong> bảo vệ tốc độ server; <strong>cost guard</strong> bảo vệ ví tiền — cần cả hai.</li>
+        <li>Budget <code>$1/ngày/user</code> tự reset mỗi ngày nên user không bị block mãi mãi.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- OUTPUT -->
+  <section id="output">
+    <h2>7. Tóm tắt Output cần có trong <code>MISSION_ANSWERS.md</code> (Mục Part 4)</h2>
+    <table>
+      <tr><th>Exercise</th><th>Output bắt buộc</th></tr>
+      <tr>
+        <td>4.1 — API Key</td>
+        <td>Output <code>curl -i</code> khi <strong>không có key → 401</strong> và <strong>có key → 200</strong>; trả lời 3 câu hỏi (check ở đâu, sai key → gì, rotate thế nào).</td>
+      </tr>
+      <tr>
+        <td>4.2 — JWT</td>
+        <td>Output lấy token thành công; output gọi <code>/ask</code> với token (200) và không token (401); giải thích JWT flow 1–2 câu.</td>
+      </tr>
+      <tr>
+        <td>4.3 — Rate Limit</td>
+        <td>Output <code>curl -i</code> của request bị <strong>429</strong> (thấy header <code>Retry-After</code>); trả lời 3 câu hỏi (algorithm, limit, admin bypass).</td>
+      </tr>
+      <tr>
+        <td>4.4 — Cost Guard</td>
+        <td>Giải thích cách cost guard hoạt động (3–5 câu); vì sao cần cả rate limit lẫn cost guard.</td>
+      </tr>
+    </table>
+    <div class="danger">
+      <strong>🚫 Nhớ che token trước khi paste!</strong>
+      Thay phần giữa token bằng <code>...</code> hoặc <code>XXXXXX</code>. Ví dụ: <code>eyJhbGciOiJIUzI1NiJ9.XXX.YYY</code>. Token là secret — không commit lên GitHub.
+    </div>
+  </section>
+
+</div>
+</body>
+</html>

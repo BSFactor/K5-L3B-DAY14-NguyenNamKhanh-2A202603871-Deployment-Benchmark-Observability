@@ -1,0 +1,34 @@
+Prometheus
+
+Query
+Alerts
+Status
+Query
+Alerts
+Status
+
+agent-cost
+
+/etc/prometheus/alert_rules.yml
+
+INACTIVE (1)
+
+LLMCostBurnRateHigh
+
+agent-slo
+
+/etc/prometheus/alert_rules.yml
+
+FIRING (2)
+INACTIVE (1)
+
+AgentHighErrorRate
+
+FIRING (1)
+
+AgentHighLatencyP95
+
+FIRING (1)
+
+AgentInstanceDown
+Captured /home/bsfactor/Desktop/K5-L3B-DAY14-NguyenNamKhanh-2A202603871-Deployment-Benchmark-Observability/screenshots/prometheus-alert-firing.png

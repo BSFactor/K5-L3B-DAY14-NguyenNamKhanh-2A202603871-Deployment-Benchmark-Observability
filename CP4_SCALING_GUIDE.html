@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CP4 — Hướng Dẫn Chi Tiết Part 5: Scaling &amp; Reliability</title>
+  <style>
+    :root {
+      --bg: #0f172a; --surface: #1e293b; --surface-2: #273549;
+      --border: #334155; --text: #f1f5f9; --muted: #94a3b8;
+      --accent: #38bdf8; --accent-2: #818cf8;
+      --green: #34d399; --amber: #fbbf24; --red: #f87171;
+      --code-bg: #0b1120;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.65; padding: 24px 16px 64px; }
+    .container { max-width: 1040px; margin: 0 auto; }
+
+    header { background: linear-gradient(135deg,#1e293b,#0f172a); border: 1px solid var(--border); border-radius: 16px; padding: 26px 30px; margin-bottom: 20px; }
+    header h1 { font-size: 1.7rem; background: linear-gradient(90deg,var(--accent),var(--accent-2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 8px; }
+    header p { color: var(--muted); font-size: 0.95rem; }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .badge { padding: 4px 11px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; background: rgba(56,189,248,.15); color: var(--accent); border: 1px solid rgba(56,189,248,.35); }
+    .badge.green { background: rgba(52,211,153,.15); color: var(--green); border-color: rgba(52,211,153,.35); }
+    .badge.amber { background: rgba(251,191,36,.15); color: var(--amber); border-color: rgba(251,191,36,.35); }
+
+    nav.toc { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+    nav.toc a { text-decoration: none; color: var(--accent); background: var(--surface); border: 1px solid var(--border); padding: 6px 12px; border-radius: 999px; font-size: 0.84rem; }
+    nav.toc a:hover { background: var(--surface-2); border-color: var(--accent); }
+
+    section { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 24px 28px; margin-bottom: 20px; }
+    section h2 { font-size: 1.25rem; color: var(--accent); margin-bottom: 14px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+    section h3 { font-size: 1.05rem; color: var(--text); margin: 18px 0 8px; }
+    p, li { color: #cbd5e1; font-size: 0.94rem; }
+    ul, ol { padding-left: 20px; margin-bottom: 10px; }
+    li { margin-bottom: 6px; }
+
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--code-bg); color: #7dd3fc; padding: 2px 6px; border-radius: 5px; font-size: 0.86em; }
+    pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; overflow-x: auto; margin: 10px 0 12px; font-size: 0.84rem; color: #e2e8f0; line-height: 1.6; }
+    .comment { color: #64748b; }
+    .hl-green { color: var(--green); }
+    .hl-amber { color: var(--amber); }
+    .hl-red { color: var(--red); }
+
+    .term-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin: 14px 0; }
+    .term-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+    .term-card h4 { color: var(--green); font-size: 0.98rem; margin-bottom: 6px; }
+    .term-card p { font-size: 0.88rem; }
+
+    .file-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px; margin: 14px 0; }
+    .file-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+    .file-card h4 { color: var(--amber); font-size: 0.9rem; font-family: monospace; margin-bottom: 6px; }
+    .file-card p { font-size: 0.87rem; }
+
+    .step { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; margin-bottom: 14px; }
+    .step h3 { margin-top: 0; color: var(--accent); font-size: 1.05rem; border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 12px; }
+
+    .expected { background: rgba(52,211,153,.08); border-left: 4px solid var(--green); padding: 12px 16px; border-radius: 6px; margin-top: 12px; }
+    .expected strong { color: var(--green); display: block; margin-bottom: 4px; }
+    .warn { background: rgba(251,191,36,.08); border-left: 4px solid var(--amber); padding: 12px 16px; border-radius: 8px; margin: 12px 0; }
+    .warn strong { color: var(--amber); display: block; margin-bottom: 4px; }
+
+    table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 0.9rem; }
+    th, td { border: 1px solid var(--border); padding: 10px 12px; text-align: left; vertical-align: top; }
+    th { background: var(--surface-2); color: var(--text); font-weight: 600; }
+    tr:nth-child(even) td { background: rgba(15,23,42,.25); }
+
+    .flow { background: var(--code-bg); border: 1px dashed var(--border); border-radius: 10px; padding: 16px; font-family: monospace; color: var(--green); margin: 12px 0; font-size: 0.87rem; line-height: 1.9; }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 700px) { .two-col { grid-template-columns: 1fr; } }
+    .box { background: rgba(15,23,42,.5); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; }
+    .box h4 { font-size: 0.88rem; color: var(--accent); margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <h1>CP4 · Hướng Dẫn Chi Tiết Part 5: Scaling &amp; Reliability</h1>
+    <p>Chạy nhiều instance agent song song mà không mất state, tắt không cắt ngang request đang xử lý. Giải thích đầy đủ <strong>thuật ngữ</strong>, <strong>từng file</strong>, <strong>các bước chạy</strong> và <strong>output mong đợi</strong>.</p>
+    <div class="badges">
+      <span class="badge">Thời gian: 1:25 → 1:45 (20 phút)</span>
+      <span class="badge green">Điểm: 8 điểm</span>
+      <span class="badge amber">Thư mục: 05-scaling-reliability/</span>
+    </div>
+  </header>
+
+  <nav class="toc">
+    <a href="#kien-thuc">1. Thuật ngữ</a>
+    <a href="#file">2. Giải thích file</a>
+    <a href="#ex51-52">3. Ex 5.1–5.2 Health &amp; Shutdown</a>
+    <a href="#ex53">4. Ex 5.3 Stateless Design</a>
+    <a href="#ex54-55">5. Ex 5.4–5.5 Scale &amp; Test</a>
+    <a href="#output">6. Output nộp bài</a>
+  </nav>
+
+  <!-- THUẬT NGỮ -->
+  <section id="kien-thuc">
+    <h2>1. Thuật ngữ quan trọng</h2>
+    <div class="term-grid">
+      <div class="term-card">
+        <h4>Liveness Probe (<code>/health</code>)</h4>
+        <p>Câu hỏi: <em>"Container còn sống không?"</em> — Platform gọi định kỳ. Nếu trả non-200 hoặc timeout → platform <strong>tự restart</strong> container. Nên <strong>LUÔN trả 200</strong> trừ khi process thực sự chết. Kể cả khi Redis mất cũng vẫn trả 200 (vì app vẫn chạy).</p>
+      </div>
+      <div class="term-card">
+        <h4>Readiness Probe (<code>/ready</code>)</h4>
+        <p>Câu hỏi: <em>"Instance có sẵn sàng nhận request chưa?"</em> — Load balancer gọi trước khi route traffic. Trả <code>503</code> khi: đang khởi động, đang shutdown, hoặc <strong>Redis mất kết nối</strong> (vì không xử lý được request có state). Khác hẳn <code>/health</code>.</p>
+      </div>
+      <div class="term-card">
+        <h4>Graceful Shutdown (SIGTERM)</h4>
+        <p>Khi cloud muốn tắt container, nó gửi <code>SIGTERM</code> (không phải <code>SIGKILL</code>). App nhận SIGTERM → đánh dấu "đang tắt" (<code>_is_ready = False</code>) → chờ các request đang chạy hoàn thành (tối đa 30s) → mới thực sự thoát. Tránh cắt ngang request giữa chừng.</p>
+      </div>
+      <div class="term-card">
+        <h4>Stateless vs Stateful</h4>
+        <p><strong>Stateful:</strong> Session lưu trong RAM của instance. Scale 3 instance → User A vào instance 1 lần 1, instance 2 lần 2 → mất session. <strong>Stateless:</strong> Session lưu trong Redis dùng chung → bất kỳ instance nào cũng đọc được → scale tự do.</p>
+      </div>
+      <div class="term-card">
+        <h4>Load Balancer (Nginx)</h4>
+        <p>Đứng trước nhiều instance, phân phối request đến từng instance theo thuật toán (round-robin, least-connection...). Client chỉ biết 1 URL duy nhất (cổng 8080), không biết đằng sau có bao nhiêu instance.</p>
+      </div>
+      <div class="term-card">
+        <h4>Horizontal Scaling (<code>--scale agent=3</code>)</h4>
+        <p>Thêm nhiều bản sao (replica) của cùng 1 service để xử lý nhiều request hơn. Khác với Vertical Scaling (tăng RAM/CPU của 1 máy). Yêu cầu app phải stateless.</p>
+      </div>
+    </div>
+
+    <h3>So sánh <code>/health</code> vs <code>/ready</code></h3>
+    <table>
+      <tr><th></th><th><code>/health</code> — Liveness</th><th><code>/ready</code> — Readiness</th></tr>
+      <tr><td><strong>Hỏi gì?</strong></td><td>App còn sống không?</td><td>App sẵn sàng nhận traffic chưa?</td></tr>
+      <tr><td><strong>Ai gọi?</strong></td><td>Platform (Railway/K8s) định kỳ</td><td>Load balancer trước khi route request</td></tr>
+      <tr><td><strong>Hành động khi fail</strong></td><td>Restart container</td><td>Ngừng route traffic vào instance đó</td></tr>
+      <tr><td><strong>Khi Redis chết</strong></td><td>Vẫn trả <code>200 OK</code></td><td>Trả <code>503</code> (không nhận request)</td></tr>
+      <tr><td><strong>Khi đang startup</strong></td><td>Vẫn trả <code>200 OK</code></td><td>Trả <code>503</code> (chưa sẵn sàng)</td></tr>
+      <tr><td><strong>Khi đang shutdown</strong></td><td>Vẫn trả <code>200 OK</code></td><td>Trả <code>503</code> (không nhận request mới)</td></tr>
+    </table>
+  </section>
+
+  <!-- FILE -->
+  <section id="file">
+    <h2>2. Giải thích từng file trong <code>05-scaling-reliability/</code></h2>
+
+    <h3>Bản <code>develop/</code></h3>
+    <div class="file-grid">
+      <div class="file-card">
+        <h4>develop/app.py</h4>
+        <p>Minh họa <strong>Health Check + Graceful Shutdown</strong>. Biến <code>_is_ready</code> bật lên sau khi startup xong, tắt xuống khi nhận SIGTERM. Biến <code>_in_flight_requests</code> đếm số request đang xử lý — shutdown chờ về 0 mới thoát (tối đa 30s). Nhận <code>question</code> qua query string.</p>
+      </div>
+    </div>
+
+    <h3>Bản <code>production/</code></h3>
+    <div class="file-grid">
+      <div class="file-card">
+        <h4>production/app.py</h4>
+        <p>Agent <strong>Stateless + Redis Session</strong>. Hàm <code>save_session()</code> và <code>load_session()</code> lưu/đọc session từ Redis (key <code>session:&lt;id&gt;</code>). Mỗi instance có <code>INSTANCE_ID</code> riêng để thấy request đến instance nào. Endpoint chính là <code>POST /chat</code> (không phải <code>/ask</code>).</p>
+      </div>
+      <div class="file-card">
+        <h4>production/docker-compose.yml</h4>
+        <p>Stack 3 service: <code>agent</code> (scale 3 replica, cổng nội bộ 8000), <code>redis</code> (redis:7-alpine, dùng chung giữa các instance), <code>nginx</code> (cổng 8080, load balancer). Agent không expose port ra ngoài — chỉ đi qua nginx.</p>
+      </div>
+      <div class="file-card">
+        <h4>production/nginx.conf</h4>
+        <p>Cấu hình Nginx: <code>upstream agent { server agent:8000; }</code> — tự Docker DNS resolve tên <code>agent</code> ra nhiều IP (1 IP/instance). Nginx round-robin giữa các instance.</p>
+      </div>
+      <div class="file-card">
+        <h4>production/test_stateless.py</h4>
+        <p>Script test: gửi 5 câu hỏi trong cùng 1 session, in ra <code>served_by</code> (instance nào xử lý), rồi đọc history xem có đủ không. Chứng minh session được giữ dù mỗi request đến instance khác.</p>
+      </div>
+    </div>
+
+    <div class="warn">
+      <strong>⚠️ Lưu ý K5 bắt buộc:</strong>
+      <ul>
+        <li>Stack production chạy ở cổng <strong>8080</strong>, endpoint là <code>POST /chat</code> (không phải cổng 80 hay <code>/ask</code>).</li>
+        <li>Phải tạo file rỗng: <code>touch 05-scaling-reliability/production/.env.local</code> trước khi chạy Compose.</li>
+        <li>Dùng cờ <code>-p k5-day14-scaling</code> để tránh đụng container với các bài khác.</li>
+        <li>Sau khi xong bắt buộc chạy <code>docker compose -p k5-day14-scaling down</code> để trả cổng 8080.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- EX 5.1 & 5.2 -->
+  <section id="ex51-52">
+    <h2>3. Exercise 5.1 &amp; 5.2 — Health Check và Graceful Shutdown</h2>
+
+    <div class="step">
+      <h3>Exercise 5.1 — Chạy bản develop và test health check</h3>
+      <pre><span class="comment"># Vào thư mục, cài thư viện và chạy</span>
+cd 05-scaling-reliability/develop
+pip install -r requirements.txt
+python app.py</pre>
+      <p>Mở terminal khác test:</p>
+      <pre><span class="comment"># Liveness: luôn 200</span>
+curl http://localhost:8000/health
+
+<span class="comment"># Readiness: 200 khi sẵn sàng</span>
+curl http://localhost:8000/ready</pre>
+      <div class="expected">
+        <strong>Output mong đợi <code>/health</code>:</strong>
+        <pre>{
+  "status": "ok",
+  "uptime_seconds": 5.2,
+  "version": "1.0.0",
+  "environment": "development",
+  "checks": {"memory": {"status": "ok", "used_percent": 45.2}}
+}</pre>
+        <strong>Output mong đợi <code>/ready</code>:</strong>
+        <pre>{"ready": true, "in_flight_requests": 0}</pre>
+      </div>
+      <p><strong>Trả lời vào MISSION_ANSWERS.md:</strong> Vì sao <code>/health</code> trả 200 kể cả khi Redis chết? Vì <code>/health</code> hỏi "app còn sống không" — app vẫn chạy dù Redis chết. Còn <code>/ready</code> trả 503 vì app không xử lý được request có state khi Redis mất.</p>
+    </div>
+
+    <div class="step">
+      <h3>Exercise 5.2 — Test Graceful Shutdown (SIGTERM)</h3>
+      <pre><span class="comment"># Lấy PID của app đang chạy (terminal 1 vẫn để app chạy)</span>
+pgrep -f "python app.py"
+
+<span class="comment"># Gửi SIGTERM (thay &lt;PID&gt; bằng số thực)</span>
+kill -SIGTERM &lt;PID&gt;</pre>
+      <p>Quan sát log ở terminal 1:</p>
+      <div class="expected">
+        <strong>Output mong đợi trong log:</strong>
+        <pre>Received signal 15 — uvicorn will handle graceful shutdown
+🔄 Graceful shutdown initiated...
+✅ Shutdown complete</pre>
+        Ghi lại log vào <code>MISSION_ANSWERS.md</code>. Giải thích: SIGTERM cho app cơ hội hoàn thành request đang xử lý (tối đa 30s), khác với SIGKILL (cắt ngay lập tức).
+      </div>
+    </div>
+  </section>
+
+  <!-- EX 5.3 -->
+  <section id="ex53">
+    <h2>4. Exercise 5.3 — Stateless Design</h2>
+
+    <div class="step">
+      <h3>Tại sao state trong RAM hỏng khi scale?</h3>
+      <div class="two-col">
+        <div class="box">
+          <h4>❌ Stateful (RAM)</h4>
+          <pre>Instance 1 (RAM):
+  session_A = {"history": [...]}
+
+Instance 2 (RAM):
+  session_A = {} ← KHÔNG có!
+
+Nginx route request 1 → Instance 1
+Nginx route request 2 → Instance 2
+→ Instance 2 mất history của User A!</pre>
+        </div>
+        <div class="box">
+          <h4>✅ Stateless (Redis)</h4>
+          <pre>Redis (dùng chung):
+  "session:A" = {"history": [...]}
+
+Instance 1: load_session("A") → ✅
+Instance 2: load_session("A") → ✅
+
+Nginx route bất kỳ instance nào
+→ Session vẫn nguyên vẹn!</pre>
+        </div>
+      </div>
+      <div class="expected">
+        <strong>Trả lời vào MISSION_ANSWERS.md:</strong> State lưu trong RAM bị hỏng khi scale vì mỗi instance có bộ nhớ riêng biệt — instance 2 không nhìn thấy RAM của instance 1. Giải pháp: dùng Redis (hoặc DB) làm shared storage ngoài instance.
+      </div>
+    </div>
+  </section>
+
+  <!-- EX 5.4 & 5.5 -->
+  <section id="ex54-55">
+    <h2>5. Exercise 5.4 &amp; 5.5 — Scale 3 Instance và Test Stateless</h2>
+
+    <div class="step">
+      <h3>Bước 1: Chuẩn bị và bật stack</h3>
+      <pre><span class="comment"># Tạo file .env.local rỗng (bắt buộc K5)</span>
+touch 05-scaling-reliability/production/.env.local
+
+<span class="comment"># Vào thư mục production</span>
+cd 05-scaling-reliability/production
+
+<span class="comment"># Build và bật stack với 3 instance agent + project name riêng</span>
+docker compose -p k5-day14-scaling up -d --build --scale agent=3
+
+<span class="comment"># Kiểm tra các container đang chạy</span>
+docker compose -p k5-day14-scaling ps</pre>
+      <div class="expected">
+        <strong>Output mong đợi <code>docker compose ps</code>:</strong>
+        <pre>NAME                           SERVICE   STATUS
+k5-day14-scaling-agent-1       agent     running
+k5-day14-scaling-agent-2       agent     running
+k5-day14-scaling-agent-3       agent     running
+k5-day14-scaling-redis-1       redis     running (healthy)
+k5-day14-scaling-nginx-1       nginx     running</pre>
+      </div>
+    </div>
+
+    <div class="step">
+      <h3>Bước 2: Chạy test_stateless.py</h3>
+      <pre><span class="comment"># Chạy script test (từ thư mục production/)</span>
+python test_stateless.py</pre>
+      <div class="expected">
+        <strong>Output mong đợi:</strong>
+        <pre>============================================================
+Stateless Scaling Demo
+============================================================
+
+Session ID: 3f2a1b4c-...
+
+Request 1: [instance-a1b2c3]
+  Q: What is Docker?
+  A: Tôi là AI agent được deploy lên cloud...
+
+Request 2: [instance-d4e5f6]   ← instance KHÁC!
+  Q: Why do we need containers?
+  A: Tôi là AI agent...
+
+Request 3: [instance-a1b2c3]
+  ...
+
+------------------------------------------------------------
+Total requests: 5
+Instances used: {'instance-a1b2c3', 'instance-d4e5f6', 'instance-g7h8i9'}
+✅ All requests served despite different instances!
+
+--- Conversation History ---
+Total messages: 10
+  [user]: What is Docker?...
+  [assistant]: Tôi là AI agent...
+  ...
+✅ Session history preserved across all instances via Redis!</pre>
+        <p>Nếu chỉ thấy 1 instance (ít request), tăng lên 15 request hoặc thêm <code>--scale agent=3</code>.</p>
+      </div>
+
+      <p><strong>Giải thích kết quả vào MISSION_ANSWERS.md:</strong></p>
+      <ul>
+        <li>Trường <code>served_by</code> thay đổi giữa các request → Nginx đã phân phối request đến các instance khác nhau.</li>
+        <li>History vẫn đủ 10 message → Session được lưu trong Redis, mọi instance đều đọc/ghi được.</li>
+        <li>Nếu dùng in-memory, request 2 vào instance khác sẽ mất toàn bộ history của request 1.</li>
+      </ul>
+    </div>
+
+    <div class="step">
+      <h3>Bước 3: Dọn stack sau khi xong (bắt buộc!)</h3>
+      <pre><span class="comment"># Tắt và xóa toàn bộ container + network (giữ nguyên -p)</span>
+docker compose -p k5-day14-scaling down
+
+<span class="comment"># Kiểm tra cổng 8080 đã được trả</span>
+docker ps</pre>
+      <div class="warn">
+        <strong>⚠️ Phải chạy lệnh down trước khi sang CP5!</strong> Nếu không, cổng 8080 bị chiếm và các bài sau có thể fail.
+      </div>
+    </div>
+  </section>
+
+  <!-- OUTPUT -->
+  <section id="output">
+    <h2>6. Output cần có trong <code>MISSION_ANSWERS.md</code> (Mục Part 5)</h2>
+    <table>
+      <tr><th>Exercise</th><th>Output bắt buộc</th></tr>
+      <tr>
+        <td>5.1 — Health Check</td>
+        <td>Output <code>curl /health</code> và <code>curl /ready</code>; giải thích sự khác nhau giữa liveness và readiness probe.</td>
+      </tr>
+      <tr>
+        <td>5.2 — Graceful Shutdown</td>
+        <td>Log của server khi nhận SIGTERM (thấy dòng "Graceful shutdown initiated" và "Shutdown complete"); giải thích SIGTERM vs SIGKILL.</td>
+      </tr>
+      <tr>
+        <td>5.3 — Stateless Design</td>
+        <td>Giải thích vì sao state trong RAM hỏng khi scale nhiều instance; Redis giải quyết bằng cách nào.</td>
+      </tr>
+      <tr>
+        <td>5.4–5.5 — Scale &amp; Test</td>
+        <td>Output <code>python test_stateless.py</code>: thấy nhiều instance khác nhau trong <code>served_by</code>; history vẫn đủ; giải thích kết quả.</td>
+      </tr>
+    </table>
+  </section>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CP5 — Hướng Dẫn Chi Tiết Part 6: Final Project (60 điểm)</title>
+  <style>
+    :root {
+      --bg: #0f172a; --surface: #1e293b; --surface-2: #273549;
+      --border: #334155; --text: #f1f5f9; --muted: #94a3b8;
+      --accent: #38bdf8; --accent-2: #818cf8;
+      --green: #34d399; --amber: #fbbf24; --red: #f87171;
+      --code-bg: #0b1120;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.65; padding: 24px 16px 64px; }
+    .container { max-width: 1040px; margin: 0 auto; }
+    header { background: linear-gradient(135deg,#1e293b,#0f172a); border: 1px solid var(--border); border-radius: 16px; padding: 26px 30px; margin-bottom: 20px; }
+    header h1 { font-size: 1.7rem; background: linear-gradient(90deg,var(--accent),var(--accent-2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 8px; }
+    header p { color: var(--muted); font-size: 0.95rem; }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .badge { padding: 4px 11px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; background: rgba(56,189,248,.15); color: var(--accent); border: 1px solid rgba(56,189,248,.35); }
+    .badge.green { background: rgba(52,211,153,.15); color: var(--green); border-color: rgba(52,211,153,.35); }
+    .badge.amber { background: rgba(251,191,36,.15); color: var(--amber); border-color: rgba(251,191,36,.35); }
+    .badge.red { background: rgba(248,113,113,.15); color: var(--red); border-color: rgba(248,113,113,.35); }
+    nav.toc { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+    nav.toc a { text-decoration: none; color: var(--accent); background: var(--surface); border: 1px solid var(--border); padding: 6px 12px; border-radius: 999px; font-size: 0.84rem; }
+    section { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 24px 28px; margin-bottom: 20px; }
+    section h2 { font-size: 1.25rem; color: var(--accent); margin-bottom: 14px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+    p, li { color: #cbd5e1; font-size: 0.94rem; }
+    ul, ol { padding-left: 20px; margin-bottom: 10px; }
+    li { margin-bottom: 6px; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--code-bg); color: #7dd3fc; padding: 2px 6px; border-radius: 5px; font-size: 0.86em; }
+    pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; overflow-x: auto; margin: 10px 0 12px; font-size: 0.84rem; color: #e2e8f0; line-height: 1.6; }
+    table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 0.9rem; }
+    th, td { border: 1px solid var(--border); padding: 10px 12px; text-align: left; vertical-align: top; }
+    th { background: var(--surface-2); color: var(--text); font-weight: 600; }
+    tr:nth-child(even) td { background: rgba(15,23,42,.25); }
+    .warn { background: rgba(251,191,36,.08); border-left: 4px solid var(--amber); padding: 12px 16px; border-radius: 8px; margin: 12px 0; }
+    .danger { background: rgba(248,113,113,.08); border-left: 4px solid var(--red); padding: 12px 16px; border-radius: 8px; margin: 12px 0; }
+    .expected { background: rgba(52,211,153,.08); border-left: 4px solid var(--green); padding: 12px 16px; border-radius: 8px; margin: 12px 0; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>CP5 · Hướng Dẫn Chi Tiết Part 6: Final Project</h1>
+    <p>Tự ráp toàn bộ kiến thức Part 1–5 thành một AI Agent chuẩn production trong thư mục <code>06-lab-complete/</code> và đạt <strong>PASS 12/12</strong>.</p>
+    <div class="badges">
+      <span class="badge">Thời gian: 1:50 → 2:50 (60 phút)</span>
+      <span class="badge green">Điểm: 50đ code + 10đ deploy ở CP6 = 60/120 điểm</span>
+      <span class="badge amber">Thư mục: 06-lab-complete/</span>
+    </div>
+  </header>
+
+  <nav class="toc">
+    <a href="#luu-y">1. Quy tắc K5</a>
+    <a href="#files">2. Giải thích từng file TODO</a>
+    <a href="#hop-dong">3. Hợp đồng 12 tiêu chí</a>
+    <a href="#thu-tu">4. Thứ tự làm &amp; Test</a>
+    <a href="#output">5. Output nộp bài</a>
+  </nav>
+
+  <section id="luu-y">
+    <h2>1. Quy tắc bắt buộc cho lớp K5</h2>
+    <div class="danger">
+      <strong>🚫 Tuyệt đối không sửa <code>check_production_ready.py</code></strong>
+      Sửa script chấm để lấy <code>PASS</code> sẽ bị <strong>0 điểm Part 6</strong>. Làm trực tiếp trong <code>06-lab-complete/</code>, không copy code ra thư mục <code>app/</code> ở gốc repo.
+    </div>
+    <div class="warn">
+      <strong>⚠️ Lưu ý Windows (WSL2):</strong>
+      Chạy Python trong WSL2 (<code>python -c "import os; print(os.name)"</code> phải in <code>posix</code>). Nếu chạy Python Windows, bài test <strong>Graceful shutdown (SIGTERM)</strong> sẽ luôn báo ⚠️ và không thể đạt <code>PASS 12/12</code>.
+    </div>
+  </section>
+
+  <section id="files">
+    <h2>2. Giải thích từng file trong <code>06-lab-complete/</code></h2>
+    <table>
+      <tr><th>File</th><th>Nhiệm vụ cần hoàn thiện (TODO)</th></tr>
+      <tr><td><code>app/config.py</code></td><td>Đọc toàn bộ cấu hình từ biến môi trường: <code>AGENT_API_KEY</code>, <code>REDIS_URL</code>, <code>RATE_LIMIT_PER_MINUTE</code>, <code>DAILY_BUDGET_USD</code> / <code>MONTHLY_BUDGET_USD</code>, <code>PORT</code>, <code>ENVIRONMENT</code>.</td></tr>
+      <tr><td><code>app/auth.py</code></td><td>Kiểm tra header <code>X-API-Key</code> so với <code>AGENT_API_KEY</code>; thiếu hoặc sai → trả <code>401 Unauthorized</code>.</td></tr>
+      <tr><td><code>app/redis_client.py</code></td><td>Kết nối Redis theo <code>REDIS_URL</code> và viết hàm <code>redis_healthy()</code> để <code>/ready</code> kiểm tra. Lưu ý: app vẫn phải khởi động được khi Redis chưa sẵn sàng.</td></tr>
+      <tr><td><code>app/rate_limiter.py</code></td><td>Rate limiting lưu state trong <strong>Redis</strong> theo từng API key (tối đa <code>RATE_LIMIT_PER_MINUTE</code> req / 60s). Vượt → <code>429</code> (kèm header <code>Retry-After</code>). State phải còn sau khi restart agent.</td></tr>
+      <tr><td><code>app/cost_guard.py</code></td><td>Tính chi phí token lưu trong Redis. Vượt <code>DAILY_BUDGET_USD</code> (hoặc <code>MONTHLY_BUDGET_USD</code>) → <code>402 Payment Required</code>.</td></tr>
+      <tr><td><code>app/main.py</code></td><td>Nối tất cả lại: <code>GET /health</code> (luôn 200), <code>GET /ready</code> (200 nếu Redis OK, 503 nếu mất Redis), <code>POST /ask</code> (auth + rate limit + cost guard + xử lý lỗi không lộ stack trace), log mỗi dòng là <strong>1 JSON object hợp lệ</strong>, graceful shutdown khi nhận SIGTERM.</td></tr>
+      <tr><td><code>Dockerfile</code></td><td>Multi-stage build, base <code>python:3.11-slim</code>, user non-root, có <code>HEALTHCHECK</code>, image <strong>&lt; 500 MB</strong>, <code>CMD</code> lắng nghe theo <code>PORT</code> (mặc định 8000), <code>uvicorn</code> là PID 1.</td></tr>
+      <tr><td><code>docker-compose.yml</code></td><td>Gồm service <code>agent</code> (build từ <code>Dockerfile</code>, <code>REDIS_URL</code> trỏ tới <code>redis</code>, có <code>depends_on</code>) và service <code>redis</code> (<code>redis:7-alpine</code>).</td></tr>
+      <tr><td><code>.dockerignore</code> &amp; <code>.env.example</code></td><td><code>.dockerignore</code> loại trừ <code>.env</code>, <code>__pycache__</code>, <code>venv</code> / <code>.venv</code>. <code>.env.example</code> liệt kê đủ tất cả biến môi trường.</td></tr>
+      <tr><td><code>railway.toml</code> / <code>render.yaml</code></td><td>Cấu hình deploy cho nền tảng bạn chọn ở CP6 (<code>healthcheckPath = "/health"</code>).</td></tr>
+    </table>
+  </section>
+
+  <section id="hop-dong">
+    <h2>3. Bảng điểm &amp; Hợp đồng 12 tiêu chí (50đ tại CP5 + 10đ deploy ở CP6)</h2>
+    <ul>
+      <li><strong>Functional (15đ):</strong> <code>POST /ask</code> trả lời đúng (10đ) + xử lý lỗi input sai rõ ràng, không lộ stack trace (5đ).</li>
+      <li><strong>Docker &amp; cấu hình (10đ):</strong> Multi-stage (4đ), Image &lt; 500 MB (2đ), <code>docker-compose.yml</code> có agent + Redis (2đ), mọi cấu hình đọc từ env (2đ).</li>
+      <li><strong>Security (15đ):</strong> API key <code>X-API-Key</code> → 401 (4đ), Rate limit Redis → 429 (4đ), Cost guard → 402 (4đ), không hardcode secret (3đ).</li>
+      <li><strong>Reliability (10đ):</strong> <code>/health</code> (2đ), <code>/ready</code> trả 503 khi mất Redis (2đ), SIGTERM graceful shutdown &lt; 10s (3đ), Stateless lưu trong Redis (3đ).</li>
+    </ul>
+  </section>
+
+  <section id="thu-tu">
+    <h2>4. Thứ tự làm gợi ý &amp; Cách chạy script chấm</h2>
+    <p>Làm lần lượt theo đúng thứ tự để dễ debug: <code>/health</code> → <code>config.py</code> → JSON log → <code>auth.py</code> → <code>redis_client.py</code> + <code>/ready</code> → <code>rate_limiter.py</code> → <code>cost_guard.py</code> → graceful shutdown → <code>Dockerfile</code> + <code>.dockerignore</code> → <code>docker-compose.yml</code> → <code>railway.toml</code> / <code>render.yaml</code>.</p>
+    <pre>cd 06-lab-complete
+pip install -r requirements.txt
+
+# 1. Chạy nhanh khi đang code (kiểm tra file &amp; cấu trúc)
+python check_production_ready.py --static-only
+
+# 2. Chạy kiểm tra API không cần build Docker
+python check_production_ready.py --skip-docker
+
+# 3. Chấm đầy đủ (bắt buộc có Docker đang chạy)
+python check_production_ready.py</pre>
+    <div class="expected">
+      <strong>Output mong đợi:</strong> Cả 12 tiêu chí hiện ✅ và dòng cuối in <strong><code>PASS 12/12</code></strong>. (Chỉ cần 1 mục ❌ hoặc ⚠️ là chưa đạt).
+    </div>
+  </section>
+
+  <section id="output">
+    <h2>5. Output nộp bài cho CP5</h2>
+    <ul>
+      <li>Toàn bộ code hoàn chỉnh trong <code>06-lab-complete/</code> đạt <code>PASS 12/12</code>.</li>
+      <li>Copy phần <strong>"📋 Checklist Deliverable"</strong> từ output của <code>python check_production_ready.py</code> dán vào <code>MISSION_ANSWERS.md</code>.</li>
+    </ul>
+  </section>
+</div>
+</body>
+</html>

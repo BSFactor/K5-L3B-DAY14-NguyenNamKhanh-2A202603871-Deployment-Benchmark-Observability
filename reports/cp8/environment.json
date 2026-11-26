@@ -1,0 +1,10 @@
+{
+  "checked_at": "2026-11-26T10:50:14.333143+00:00",
+  "public_metrics_http_status": 404,
+  "docker": {
+    "ServerVersion": "29.6.2",
+    "NCPU": 16,
+    "MemTotal": 3702398976,
+    "OperatingSystem": "Docker Desktop"
+  }
+}

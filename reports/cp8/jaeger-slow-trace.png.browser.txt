@@ -1,0 +1,51 @@
+Jaeger
+Search
+Compare
+System Architecture
+About Jaeger
+observable-agent: POST /ask
+1802914
+GenAI View
+Trace StartNovember 26 2026, 21:36:52.113Duration1.7sServices1Depth3Total Spans4
+GenAI calls: 1
+0μs
+430ms
+861ms
+1.3s
+1.7s
+Service & Span Name
+0μs
+430ms
+861ms
+1.3s
+1.7s
+1
+observable-agent POST /ask
+200
+POST
+1.7s
+2
+observable-agent agent.run
+1.7s
+observable-agent agent.retrieve_context
+24.9ms
+observable-agent chat mock-llm-small
+mock-llm-small
+1.7s
+chat mock-llm-small
+Service:observable-agentDuration:1.7sStart Time:26.9ms
+Details
+GenAI
+LLM
+Operation	
+chat
+
+Provider	
+mock
+
+Model	
+mock-llm-small
+Tokens:
+Input 95
+Output 55
+Captured /home/bsfactor/Desktop/K5-L3B-DAY14-NguyenNamKhanh-2A202603871-Deployment-Benchmark-Observability/screenshots/jaeger-slow-trace.png

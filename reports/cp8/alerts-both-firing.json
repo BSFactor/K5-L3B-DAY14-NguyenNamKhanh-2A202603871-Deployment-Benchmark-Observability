@@ -1,0 +1,37 @@
+{
+  "captured_at": "2026-11-26T14:41:04.452948+00:00",
+  "seconds_since_injection": 142.59,
+  "response": {
+    "status": "success",
+    "data": {
+      "alerts": [
+        {
+          "labels": {
+            "alertname": "AgentHighErrorRate",
+            "severity": "critical"
+          },
+          "annotations": {
+            "description": "Error rate hiện tại: 20.14% (SLO: < 5%)",
+            "summary": "Error rate /ask vượt 5%"
+          },
+          "state": "firing",
+          "activeAt": "2026-11-26T14:36:37.401817116Z",
+          "value": "2.0140513089163245e-01"
+        },
+        {
+          "labels": {
+            "alertname": "AgentHighLatencyP95",
+            "severity": "warning"
+          },
+          "annotations": {
+            "description": "p95 hiện tại: 1.893s (SLO: < 1s)",
+            "summary": "p95 latency /ask vượt 1 giây"
+          },
+          "state": "firing",
+          "activeAt": "2026-11-26T14:39:02.401817116Z",
+          "value": "1.893250089993741e+00"
+        }
+      ]
+    }
+  }
+}

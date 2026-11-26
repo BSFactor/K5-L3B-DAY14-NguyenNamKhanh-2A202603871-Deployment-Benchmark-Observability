@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "checks": [
+    "scale_1: CSV originals match submitted copies and request totals reconcile",
+    "scale_3: CSV originals match submitted copies and request totals reconcile",
+    "Two required alerts firing before and after screenshot",
+    "Both Jaeger traces match JSON logs; error trace contains exception event",
+    "Four real UI screenshots inspected; PNG dimensions/integrity and Python syntax valid"
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "started_at": "2026-11-26T10:48:03.469682+00:00",
+  "users": 100,
+  "spawn_rate": 10,
+  "duration": "2m",
+  "agent_cpu_limit": 0.5,
+  "agent_memory_limit": "256M",
+  "model": "mock-llm-small",
+  "mock_error_rate": 0.01,
+  "mock_slow_rate": 0.03,
+  "runs": [
+    {
+      "instances": 3,
+      "started_at": "2026-11-26T14:28:20.754994+00:00",
+      "finished_at": "2026-11-26T14:30:22.616289+00:00",
+      "wall_seconds": 121.86,
+      "exit_code": 1,
+      "container_ids_before": [
+        "68434eee526de6b8384ecbea3d2fddaf72a7ccbf34045e27847d41a9f798ca17",
+        "39e4507f02266ce1b7615441f55ce8d78a07765bf7ea49bd330c09508ab4b92b",
+        "9706bb637056115c586398cdb58e45cae3f686d62effb11913ba4f6c02f6bd3c"
+      ],
+      "container_ids_after": [
+        "68434eee526de6b8384ecbea3d2fddaf72a7ccbf34045e27847d41a9f798ca17",
+        "39e4507f02266ce1b7615441f55ce8d78a07765bf7ea49bd330c09508ab4b92b",
+        "9706bb637056115c586398cdb58e45cae3f686d62effb11913ba4f6c02f6bd3c"
+      ],
+      "command": [
+        "docker",
+        "compose",
+        "-p",
+        "k5-day14-observability",
+        "run",
+        "--rm",
+        "--no-deps",
+        "locust",
+        "-f",
+        "/mnt/locust/locustfile.py",
+        "--host",
+        "http://nginx",
+        "--headless",
+        "-u",
+        "100",
+        "-r",
+        "10",
+        "-t",
+        "2m",
+        "--csv",
+        "/mnt/results/scale_3"
+      ]
+    },
+    {
+      "instances": 1,
+      "started_at": "2026-11-26T14:31:21.619937+00:00",
+      "finished_at": "2026-11-26T14:33:23.237229+00:00",
+      "wall_seconds": 121.62,
+      "exit_code": 1,
+      "container_ids_before": [
+        "68434eee526de6b8384ecbea3d2fddaf72a7ccbf34045e27847d41a9f798ca17"
+      ],
+      "container_ids_after": [
+        "68434eee526de6b8384ecbea3d2fddaf72a7ccbf34045e27847d41a9f798ca17"
+      ],
+      "command": [
+        "docker",
+        "compose",
+        "-p",
+        "k5-day14-observability",
+        "run",
+        "--rm",
+        "--no-deps",
+        "locust",
+        "-f",
+        "/mnt/locust/locustfile.py",
+        "--host",
+        "http://nginx",
+        "--headless",
+        "-u",
+        "100",
+        "-r",
+        "10",
+        "-t",
+        "2m",
+        "--csv",
+        "/mnt/results/scale_1"
+      ]
+    }
+  ],
+  "finished_at": "2026-11-26T14:33:23.237268+00:00"
+}

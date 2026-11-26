@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CP7 — Hướng Dẫn Chi Tiết Part 7 (Bước 1): Benchmark Local</title>
+  <style>
+    :root {
+      --bg: #0f172a; --surface: #1e293b; --surface-2: #273549;
+      --border: #334155; --text: #f1f5f9; --muted: #94a3b8;
+      --accent: #38bdf8; --accent-2: #818cf8;
+      --green: #34d399; --amber: #fbbf24; --red: #f87171;
+      --code-bg: #0b1120;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.65; padding: 24px 16px 64px; }
+    .container { max-width: 1040px; margin: 0 auto; }
+    header { background: linear-gradient(135deg,#1e293b,#0f172a); border: 1px solid var(--border); border-radius: 16px; padding: 26px 30px; margin-bottom: 20px; }
+    header h1 { font-size: 1.7rem; background: linear-gradient(90deg,var(--accent),var(--accent-2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 8px; }
+    header p { color: var(--muted); font-size: 0.95rem; }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .badge { padding: 4px 11px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; background: rgba(56,189,248,.15); color: var(--accent); border: 1px solid rgba(56,189,248,.35); }
+    .badge.green { background: rgba(52,211,153,.15); color: var(--green); border-color: rgba(52,211,153,.35); }
+    .badge.amber { background: rgba(251,191,36,.15); color: var(--amber); border-color: rgba(251,191,36,.35); }
+    section { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 24px 28px; margin-bottom: 20px; }
+    section h2 { font-size: 1.25rem; color: var(--accent); margin-bottom: 14px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+    p, li { color: #cbd5e1; font-size: 0.94rem; }
+    ul, ol { padding-left: 20px; margin-bottom: 10px; }
+    li { margin-bottom: 6px; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--code-bg); color: #7dd3fc; padding: 2px 6px; border-radius: 5px; font-size: 0.86em; }
+    pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; overflow-x: auto; margin: 10px 0 12px; font-size: 0.84rem; color: #e2e8f0; line-height: 1.6; }
+    .warn { background: rgba(251,191,36,.08); border-left: 4px solid var(--amber); padding: 12px 16px; border-radius: 8px; margin: 12px 0; }
+    .expected { background: rgba(52,211,153,.08); border-left: 4px solid var(--green); padding: 12px 16px; border-radius: 8px; margin: 12px 0; }
+    table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 0.9rem; }
+    th, td { border: 1px solid var(--border); padding: 10px 12px; text-align: left; vertical-align: top; }
+    th { background: var(--surface-2); color: var(--text); }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>CP7 · Hướng Dẫn Chi Tiết Part 7 (Bước 1): Benchmark Local</h1>
+    <p>Đo tốc độ chịu tải (Load Test + SLO) và độ chính xác (Eval + Quality Gate) cho Agent v1 và v2 trên máy local.</p>
+    <div class="badges">
+      <span class="badge">Thời gian: 3:15 → 4:00 (45 phút)</span>
+      <span class="badge green">Điểm: 9 điểm (4đ Load Test + 5đ Eval)</span>
+      <span class="badge amber">Thư mục: 06-lab-complete/benchmark-observability/develop/</span>
+    </div>
+  </header>
+
+  <section>
+    <h2>1. Thuật ngữ cốt lõi</h2>
+    <ul>
+      <li><strong>p50 / p95 / p99 Latency:</strong> p95 = 95% request nhanh hơn ngưỡng này, 5% còn lại chậm hơn. Không dùng trung bình vì trung bình che giấu trải nghiệm tệ của nhóm người dùng chậm nhất.</li>
+      <li><strong>SLI / SLO:</strong> SLI là chỉ số đo được (p95 latency, error rate); SLO là mục tiêu cam kết (vd: p95 &lt; 500ms, error rate &lt; 2%).</li>
+      <li><strong>Golden Dataset (<code>eval/golden_dataset.jsonl</code>):</strong> 23 câu hỏi chuẩn + keyword mong đợi. <em>Không được sửa file này.</em></li>
+      <li><strong>Quality Gate:</strong> Dùng exit code của <code>run_eval.py</code> (trả về 1 nếu accuracy dưới ngưỡng hoặc có câu bị regression) để chặn merge trong CI/CD.</li>
+      <li><strong>Cost / câu đúng:</strong> Thước đo công bằng để so v1 (rẻ nhưng sai nhiều) vs v2 (RAG: tốn thêm token nhưng đúng nhiều hơn).</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>2. Các bước chạy chi tiết (Exercise 7.1 → 7.3)</h2>
+
+    <h3>Bước 0: Tạo file báo cáo ở gốc repo (chỉ chạy 1 lần)</h3>
+    <pre>cp -n 06-lab-complete/benchmark-observability/BENCHMARK_REPORT_TEMPLATE.md BENCHMARK_REPORT.md</pre>
+
+    <h3>Bước 1: Bật Agent v1 (cổng 8001) và v2 (cổng 8002)</h3>
+    <pre>cd 06-lab-complete/benchmark-observability/develop
+pip install -r requirements.txt
+
+# Terminal 1:
+AGENT_VERSION=v1 PORT=8001 python app.py
+
+# Terminal 2:
+AGENT_VERSION=v2 PORT=8002 python app.py</pre>
+
+    <h3>Bước 2: Load Test 4 mức concurrency &amp; 3 mức <code>MOCK_SLOW_RATE</code></h3>
+    <pre># 4 mức concurrency (lệnh có thể trả exit code 1 nếu vi phạm SLO nhưng vẫn ghi file JSON)
+for c in 1 10 50 100; do
+  python load_test.py --url http://localhost:8002 --requests 300 --concurrency "$c" --out "reports/load_v2_c${c}.json"
+done</pre>
+    <p>Sau đó lần lượt tắt/bật lại Agent v2 với <code>MOCK_SLOW_RATE=0</code>, <code>0.03</code> (mặc định), và <code>0.1</code> để chạy 3 file cho Bảng 2.2:</p>
+    <pre>python load_test.py --url http://localhost:8002 --requests 300 --concurrency 20 --out reports/load_v2_slow_0.json
+python load_test.py --url http://localhost:8002 --requests 300 --concurrency 20 --out reports/load_v2_slow_0.03.json
+python load_test.py --url http://localhost:8002 --requests 300 --concurrency 20 --out reports/load_v2_slow_0.1.json</pre>
+
+    <h3>Bước 3: Eval v1 vs v2 &amp; Sửa <code>KNOWLEDGE_BASE</code> (Exercise 7.3)</h3>
+    <pre># Chạy eval cho v1 và v2
+python eval/run_eval.py --url http://localhost:8001 --out reports/eval_v1.json
+python eval/run_eval.py --url http://localhost:8002 --out reports/eval_v2.json</pre>
+    <p>Mở <code>develop/utils/mock_llm.py</code>, bổ sung kiến thức còn thiếu vào <code>KNOWLEDGE_BASE</code> (KHÔNG sửa <code>golden_dataset.jsonl</code>), <strong>tắt và bật lại Agent v2</strong>, rồi chạy eval kiểm tra không regression:</p>
+    <pre>python eval/run_eval.py --url http://localhost:8002 --min-accuracy 1.0 --baseline reports/eval_v2.json --out reports/eval_v2_fixed.json</pre>
+    <div class="expected">
+      <strong>Output mong đợi:</strong> Lệnh eval cuối in <code>Quality gate ... ✅ PASS</code> (đạt 23/23 câu đúng, 0 regression) và tạo đủ 10 file JSON trong <code>develop/reports/</code>.
+    </div>
+  </section>
+
+  <section>
+    <h2>3. Output cần có cho CP7</h2>
+    <ul>
+      <li>10 file JSON trong <code>develop/reports/</code>: <code>load_v2_c1.json</code>, <code>c10</code>, <code>c50</code>, <code>c100</code>, <code>load_v2_slow_0.json</code>, <code>0.03</code>, <code>0.1</code>, <code>eval_v1.json</code>, <code>eval_v2.json</code>, <code>eval_v2_fixed.json</code>.</li>
+      <li>Điền phần Load Test &amp; Eval vào <code>BENCHMARK_REPORT.md</code> ở gốc repo (kèm giải thích dùng exit code trong CI để chặn merge).</li>
+    </ul>
+  </section>
+</div>
+</body>
+</html>

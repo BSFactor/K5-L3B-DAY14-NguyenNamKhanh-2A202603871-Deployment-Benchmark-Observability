@@ -1,0 +1,39 @@
+{
+  "checked_at": "2026-11-26T10:34:06.968773+00:00",
+  "base_url": "https://agent-production-cb2de33a.up.railway.app",
+  "passed": true,
+  "checks": [
+    {
+      "name": "health",
+      "method": "GET",
+      "path": "/health",
+      "expected": 200,
+      "actual": 200,
+      "passed": true
+    },
+    {
+      "name": "ready",
+      "method": "GET",
+      "path": "/ready",
+      "expected": 200,
+      "actual": 200,
+      "passed": true
+    },
+    {
+      "name": "ask_without_key",
+      "method": "POST",
+      "path": "/ask",
+      "expected": 401,
+      "actual": 401,
+      "passed": true
+    },
+    {
+      "name": "ask_with_key",
+      "method": "POST",
+      "path": "/ask",
+      "expected": 200,
+      "actual": 200,
+      "passed": true
+    }
+  ]
+}

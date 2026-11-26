@@ -1,0 +1,152 @@
+{
+  "python": "3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0]",
+  "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+  "cpu_count": 16,
+  "cpu": "",
+  "started_at": "2026-11-26T17:39:08+0700",
+  "requests": 300,
+  "model": "mock-llm-small",
+  "mock_error_rate": 0.01,
+  "mock_latency_ms": 120,
+  "mock_jitter_ms": 60,
+  "mock_slow_ms": 1500,
+  "mock_retrieval_ms": 20,
+  "runs": [
+    {
+      "label": "eval_v1",
+      "args": [
+        "eval/run_eval.py",
+        "--url",
+        "http://localhost:8001",
+        "--out",
+        "reports/eval_v1.json"
+      ],
+      "exit_code": 1
+    },
+    {
+      "label": "eval_v2",
+      "args": [
+        "eval/run_eval.py",
+        "--url",
+        "http://localhost:8002",
+        "--baseline",
+        "reports/eval_v1.json",
+        "--out",
+        "reports/eval_v2.json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "label": "load_v2_c1",
+      "args": [
+        "load_test.py",
+        "--url",
+        "http://localhost:8002",
+        "--requests",
+        "300",
+        "--concurrency",
+        "1",
+        "--out",
+        "reports/load_v2_c1.json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "label": "load_v2_c10",
+      "args": [
+        "load_test.py",
+        "--url",
+        "http://localhost:8002",
+        "--requests",
+        "300",
+        "--concurrency",
+        "10",
+        "--out",
+        "reports/load_v2_c10.json"
+      ],
+      "exit_code": 1
+    },
+    {
+      "label": "load_v2_c50",
+      "args": [
+        "load_test.py",
+        "--url",
+        "http://localhost:8002",
+        "--requests",
+        "300",
+        "--concurrency",
+        "50",
+        "--out",
+        "reports/load_v2_c50.json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "label": "load_v2_c100",
+      "args": [
+        "load_test.py",
+        "--url",
+        "http://localhost:8002",
+        "--requests",
+        "300",
+        "--concurrency",
+        "100",
+        "--out",
+        "reports/load_v2_c100.json"
+      ],
+      "exit_code": 1
+    },
+    {
+      "label": "load_v2_slow_0",
+      "args": [
+        "load_test.py",
+        "--url",
+        "http://localhost:8002",
+        "--requests",
+        "300",
+        "--concurrency",
+        "20",
+        "--out",
+        "reports/load_v2_slow_0.json"
+      ],
+      "exit_code": 1
+    },
+    {
+      "label": "load_v2_slow_0.03",
+      "args": [
+        "load_test.py",
+        "--url",
+        "http://localhost:8002",
+        "--requests",
+        "300",
+        "--concurrency",
+        "20",
+        "--out",
+        "reports/load_v2_slow_0.03.json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "label": "load_v2_slow_0.1",
+      "args": [
+        "load_test.py",
+        "--url",
+        "http://localhost:8002",
+        "--requests",
+        "300",
+        "--concurrency",
+        "20",
+        "--out",
+        "reports/load_v2_slow_0.1.json"
+      ],
+      "exit_code": 1
+    }
+  ],
+  "kb_sha256_before": "ff08e6afa19b30d91aafb24783f4ca4234ed2d966ffbf1c97ca7fde35b6d2c7a",
+  "finished_at": "2026-11-26T17:40:58+0700",
+  "kb_sha256_after": "adcfac12e9ac04f6a725c78f6f6031c1926b30cee4aa577e2568ce18b5f5d69b",
+  "final_eval_at": "2026-11-26T17:41:26+0700",
+  "final_quality_gate_exit_code": 0,
+  "v1_regression_gate_exit_code": 1,
+  "metrics_question_count": 23.0
+}

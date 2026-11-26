@@ -1,0 +1,30 @@
+[
+  {
+    "path": "screenshots/grafana-dashboard.png",
+    "width": 1680,
+    "height": 1100,
+    "bytes": 211634,
+    "sha256": "bf30ec26183a81e7b77aa00e860a9aa825baea500a6f4c7ea41d4f3ac2dfed7e"
+  },
+  {
+    "path": "screenshots/jaeger-slow-trace.png",
+    "width": 1680,
+    "height": 1100,
+    "bytes": 84243,
+    "sha256": "c66df13f0ba6937bca4f772b9776e1b09367f66f1653f20ff7800f3c72cba5cf"
+  },
+  {
+    "path": "screenshots/jaeger-error-trace.png",
+    "width": 1680,
+    "height": 1100,
+    "bytes": 116396,
+    "sha256": "c5e41f3299d33e4e73b378be4006b619737590e69c4dd19384c4f2785ad996e5"
+  },
+  {
+    "path": "screenshots/prometheus-alert-firing.png",
+    "width": 1680,
+    "height": 1100,
+    "bytes": 53528,
+    "sha256": "bc72ea1967293d618e9bc33f69c3b47e132f14347f7df5578af4528c69141236"
+  }
+]

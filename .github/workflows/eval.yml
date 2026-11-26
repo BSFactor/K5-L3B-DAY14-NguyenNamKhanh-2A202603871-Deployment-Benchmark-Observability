@@ -1,0 +1,46 @@
+name: CP7 quality gate
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: 06-lab-complete/benchmark-observability/develop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Start agent and enforce quality gate
+        env:
+          AGENT_VERSION: v2
+          PORT: '8002'
+          MOCK_ERROR_RATE: '0'
+        run: |
+          set -euo pipefail
+          python -m uvicorn app:app --host 127.0.0.1 --port 8002 > /tmp/cp7-agent.log 2>&1 &
+          agent_pid=$!
+          trap 'kill "$agent_pid" 2>/dev/null || true; wait "$agent_pid" 2>/dev/null || true' EXIT
+          python - <<'PY'
+          import time
+          import urllib.request
+          for attempt in range(100):
+              try:
+                  with urllib.request.urlopen('http://127.0.0.1:8002/health', timeout=1) as response:
+                      if response.status == 200:
+                          break
+              except OSError:
+                  pass
+              time.sleep(0.2)
+          else:
+              raise SystemExit('Agent startup failed')
+          PY
+          python eval/run_eval.py --url http://127.0.0.1:8002 --min-accuracy 0.85 \
+            --baseline reports/eval_v2_fixed.json --out reports/eval_ci.json

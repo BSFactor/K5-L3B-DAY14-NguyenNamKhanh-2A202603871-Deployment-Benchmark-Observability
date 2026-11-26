@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CP2 — Giải Thích Chi Tiết Part 2: Docker &amp; Containerization</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #273549;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --red: #f87171;
+      --code-bg: #0b1120;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      padding: 24px 16px 64px;
+    }
+    .container { max-width: 1040px; margin: 0 auto; }
+    header {
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 26px 30px;
+      margin-bottom: 20px;
+    }
+    header h1 {
+      font-size: 1.75rem;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
+    }
+    header p { color: var(--muted); font-size: 0.96rem; }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .badge {
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .badge.green { background: rgba(52, 211, 153, 0.15); color: var(--green); border-color: rgba(52, 211, 153, 0.35); }
+    .badge.amber { background: rgba(251, 191, 36, 0.15); color: var(--amber); border-color: rgba(251, 191, 36, 0.35); }
+
+    nav.toc {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    nav.toc a {
+      text-decoration: none;
+      color: var(--accent);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+    nav.toc a:hover { background: var(--surface-2); border-color: var(--accent); }
+
+    section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px 28px;
+      margin-bottom: 20px;
+    }
+    section h2 {
+      font-size: 1.28rem;
+      color: var(--accent);
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+    section h3 {
+      font-size: 1.06rem;
+      color: var(--text);
+      margin: 18px 0 8px;
+    }
+    p, li { color: #cbd5e1; font-size: 0.94rem; }
+    ul, ol { padding-left: 20px; margin-bottom: 10px; }
+    li { margin-bottom: 6px; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      background: var(--code-bg);
+      color: #7dd3fc;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 0.86em;
+    }
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 16px;
+      overflow-x: auto;
+      margin: 10px 0 12px;
+      font-size: 0.85rem;
+      color: #e2e8f0;
+    }
+
+    .term-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 12px;
+    }
+    .term-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .term-card h4 {
+      color: var(--green);
+      font-size: 0.98rem;
+      margin-bottom: 6px;
+    }
+    .term-card p { font-size: 0.89rem; color: #cbd5e1; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0;
+      font-size: 0.9rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: var(--surface-2); color: var(--text); }
+    tr:nth-child(even) td { background: rgba(15, 23, 42, 0.25); }
+
+    .step-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 16px;
+    }
+    .step-box h3 { margin-top: 0; color: var(--accent); }
+    .expected {
+      background: rgba(52, 211, 153, 0.08);
+      border-left: 4px solid var(--green);
+      padding: 10px 14px;
+      border-radius: 6px;
+      margin-top: 10px;
+      font-size: 0.9rem;
+    }
+    .expected strong { color: var(--green); }
+    .warn {
+      background: rgba(251, 191, 36, 0.08);
+      border-left: 4px solid var(--amber);
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin: 12px 0;
+    }
+    .diagram {
+      background: var(--code-bg);
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      text-align: center;
+      font-family: monospace;
+      color: var(--green);
+      margin: 12px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>CP2 · Giải Thích Chi Tiết Part 2: Docker &amp; Containerization</h1>
+      <p>Tài liệu giải thích đầy đủ <strong>thuật ngữ</strong>, <strong>cấu trúc từng file</strong> trong <code>02-docker/</code>, <strong>các bước chạy chi tiết</strong> và <strong>output mong đợi</strong> cho Exercise 2.1 → 2.4.</p>
+      <div class="badges">
+        <span class="badge">Thời gian: 0:30 → 1:00 (30 phút)</span>
+        <span class="badge green">Điểm: 8 điểm</span>
+        <span class="badge amber">Thư mục: 02-docker/</span>
+      </div>
+    </header>
+
+    <nav class="toc">
+      <a href="#thuat-ngu">1. Thuật ngữ cốt lõi</a>
+      <a href="#cau-truc-file">2. Giải thích từng file</a>
+      <a href="#cac-buoc">3. Các bước chạy chi tiết</a>
+      <a href="#output">4. Output nộp bài</a>
+    </nav>
+
+    <!-- 1. THUẬT NGỮ -->
+    <section id="thuat-ngu">
+      <h2>1. Giải thích thuật ngữ cốt lõi</h2>
+      <div class="term-grid">
+        <div class="term-card">
+          <h4>Docker Image</h4>
+          <p>Bản đóng gói chỉ-đọc (template) chứa code, Python, thư viện và cấu hình. Ví dụ: <code>my-agent:develop</code>. Image không tự chạy, nó giống như "file cài đặt" hoặc "class".</p>
+        </div>
+        <div class="term-card">
+          <h4>Docker Container</h4>
+          <p>Một thực thể đang chạy được tạo ra từ Image (giống "object" của class). Bạn có thể bật, tắt, xóa container mà không làm hỏng Image gốc.</p>
+        </div>
+        <div class="term-card">
+          <h4>Dockerfile</h4>
+          <p>File kịch bản gồm các dòng lệnh (<code>FROM</code>, <code>COPY</code>, <code>RUN</code>, <code>CMD</code>) hướng dẫn Docker cách build ra một Image.</p>
+        </div>
+        <div class="term-card">
+          <h4>Layer &amp; Layer Cache</h4>
+          <p>Mỗi lệnh trong Dockerfile tạo ra 1 tầng (layer). Docker lưu cache từng layer: nếu layer trước không đổi, Docker dùng lại cache, build cực nhanh.</p>
+        </div>
+        <div class="term-card">
+          <h4>Multi-stage Build</h4>
+          <p>Kỹ thuật dùng 2+ giai đoạn trong 1 Dockerfile: stage <code>builder</code> cài công cụ biên dịch nặng, stage <code>runtime</code> chỉ copy kết quả sang image nhẹ → giảm dung lượng image đáng kể.</p>
+        </div>
+        <div class="term-card">
+          <h4>Docker Compose</h4>
+          <p>Công cụ dùng file <code>docker-compose.yml</code> để bật/tắt cùng lúc nhiều container (gọi là các <strong>service</strong>) như Nginx + Agent + Redis và tự nối mạng cho chúng.</p>
+        </div>
+        <div class="term-card">
+          <h4>Port Mapping (<code>-p 8000:8000</code>)</h4>
+          <p>Ánh xạ cổng: <code>cổng_máy_thật:cổng_trong_container</code>. Giúp bạn gọi <code>localhost:8000</code> từ máy ngoài để đi vào app bên trong container.</p>
+        </div>
+        <div class="term-card">
+          <h4>Reverse Proxy (Nginx)</h4>
+          <p>Máy chủ đứng trước (cổng 80) nhận request từ client rồi chuyển tiếp vào Agent bên trong. Dùng để cân bằng tải, bảo mật và giấu port nội bộ.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. CẤU TRÚC FILE -->
+    <section id="cau-truc-file">
+      <h2>2. Giải thích từng file trong <code>02-docker/</code></h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Thư mục / File</th>
+            <th>Công dụng</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>02-docker/layer-order/</code><br>(<code>Dockerfile</code>, <code>Dockerfile.deps-first</code>, <code>Dockerfile.source-first</code>, <code>main.go</code>)</td>
+            <td>Ví dụ minh họa thứ tự layer trong Dockerfile: đặt <code>COPY go.mod</code> / <code>requirements.txt</code> trước <code>COPY . .</code> để không phải tải lại thư viện mỗi khi sửa code.</td>
+          </tr>
+          <tr>
+            <td><code>02-docker/multi-stages/</code><br>(<code>Dockerfile</code>, <code>Dockerfile-multistage</code>, <code>main.go</code>)</td>
+            <td>So sánh single-stage (nặng, chứa cả compiler) với multi-stage (nhẹ, chỉ chứa binary/runtime).</td>
+          </tr>
+          <tr>
+            <td><code>02-docker/develop/Dockerfile</code></td>
+            <td>Dockerfile đơn giản (1 stage) cho bản <code>develop</code>.</td>
+          </tr>
+          <tr>
+            <td><code>02-docker/develop/app.py</code> &amp; <code>requirements.txt</code></td>
+            <td>Code agent bản cơ bản (nhận <code>question</code> qua query string: <code>/ask?question=Hello</code>) và danh sách thư viện Python.</td>
+          </tr>
+          <tr>
+            <td><code>02-docker/production/Dockerfile</code></td>
+            <td>Dockerfile multi-stage cho bản <code>production</code>, chạy bằng user thường (non-root) để bảo mật và tối ưu dung lượng.</td>
+          </tr>
+          <tr>
+            <td><code>02-docker/production/main.py</code> &amp; <code>requirements.txt</code></td>
+            <td>Code agent bản production (nhận JSON ở <code>POST /ask</code>, có <code>/health</code>, kết nối Redis).</td>
+          </tr>
+          <tr>
+            <td><code>02-docker/production/docker-compose.yml</code></td>
+            <td>File cấu hình chạy cả stack gồm 3 service: <code>nginx</code>, <code>agent</code>, <code>redis</code>.</td>
+          </tr>
+          <tr>
+            <td><code>02-docker/production/nginx/</code></td>
+            <td>Chứa file cấu hình Nginx (<code>nginx.conf</code>) để proxy request từ cổng 80 vào service <code>agent</code>.</td>
+          </tr>
+          <tr>
+            <td><code>02-docker/production/.env.local</code></td>
+            <td>File biến môi trường local (repo không có sẵn, bạn phải tự tạo rỗng bằng <code>touch</code> để Compose không báo lỗi).</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 3. CÁC BƯỚC CHẠY -->
+    <section id="cac-buoc">
+      <h2>3. Các bước chạy chi tiết (Exercise 2.1 → 2.4)</h2>
+
+      <div class="warn">
+        <strong>⚠️ Quy tắc vàng K5:</strong> Luôn đứng ở <strong>thư mục gốc repo</strong> khi chạy <code>docker build</code> (vì Dockerfile copy file tính từ gốc). Tắt mọi server đang chiếm cổng <code>8000</code> hoặc <code>80</code> trước khi chạy.
+      </div>
+
+      <div class="step-box">
+        <h3>Bước 1 (Exercise 2.1): Đọc hiểu Layer Order &amp; Multi-stage</h3>
+        <p>Không cần chạy lệnh bắt buộc, hãy đọc <code>02-docker/layer-order/</code> và <code>02-docker/multi-stages/</code> để trả lời 4 câu hỏi vào <code>MISSION_ANSWERS.md</code>:</p>
+        <ol>
+          <li>Vì sao <code>COPY requirements.txt .</code> + <code>RUN pip install</code> phải đứng trước <code>COPY . .</code>?</li>
+          <li>Nếu đảo ngược (<code>COPY . .</code> trước) thì hậu quả là gì khi sửa 1 dòng code?</li>
+          <li>Multi-stage build giảm dung lượng image ở đâu?</li>
+          <li>Vì sao không nên chạy container bằng quyền <code>root</code>?</li>
+        </ol>
+      </div>
+
+      <div class="step-box">
+        <h3>Bước 2 (Exercise 2.2): Build &amp; Chạy container bản <code>develop</code></h3>
+        <p>Đứng ở <strong>gốc repo</strong>, chạy lần lượt:</p>
+        <pre># 1. Build image từ Dockerfile develop (-f: chỉ định file, -t: đặt tên:tag, .: build context ở gốc)
+docker build -f 02-docker/develop/Dockerfile -t my-agent:develop .
+
+# 2. Chạy container (-d: chạy ngầm, --name: đặt tên, -p 8000:8000: mở cổng 8000)
+docker run -d --name agent-dev -p 8000:8000 my-agent:develop
+
+# 3. Gọi thử API (bản develop nhận query string)
+curl -X POST "http://localhost:8000/ask?question=Hello"
+
+# 4. Dọn container sau khi test xong để trả cổng 8000
+docker stop agent-dev &amp;&amp; docker rm agent-dev</pre>
+        <div class="expected">
+          <strong>Output mong đợi:</strong> <code>curl</code> trả về JSON <code>{"answer": "..."}</code>. Ghi kết quả này vào <code>MISSION_ANSWERS.md</code>.
+        </div>
+      </div>
+
+      <div class="step-box">
+        <h3>Bước 3 (Exercise 2.3): Build bản <code>production</code> &amp; So sánh dung lượng</h3>
+        <p>Đứng ở <strong>gốc repo</strong>, chạy:</p>
+        <pre># Build image multi-stage
+docker build -f 02-docker/production/Dockerfile -t my-agent:advanced .
+
+# Xem kích thước 2 image vừa build
+docker images | grep my-agent</pre>
+        <div class="expected">
+          <strong>Output mong đợi:</strong> Thấy 2 dòng <code>my-agent develop ... XXXMB</code> và <code>my-agent advanced ... YYYMB</code>. Tính <code>% chênh lệch = (Size_dev - Size_adv) / Size_dev * 100%</code> và ghi số thật vào <code>MISSION_ANSWERS.md</code>.
+        </div>
+      </div>
+
+      <div class="step-box">
+        <h3>Bước 4 (Exercise 2.4): Chạy Stack Docker Compose (Nginx + Agent + Redis)</h3>
+        <pre># 1. Tạo file .env.local rỗng (bắt buộc cho K5)
+touch 02-docker/production/.env.local
+
+# 2. Di chuyển vào thư mục production và bật stack
+cd 02-docker/production
+docker compose up -d --build
+
+# 3. Kiểm tra các container đang chạy
+docker compose ps
+
+# 4. Test qua Nginx (cổng 80)
+curl http://localhost/health
+curl -X POST http://localhost/ask -H "Content-Type: application/json" -d '{"question":"Hello"}'
+
+# 5. Tắt stack sau khi xong
+docker compose down</pre>
+        <div class="diagram">
+          Client (curl :80) ──▶ Nginx (Reverse Proxy) ──▶ Agent (FastAPI :8000) ──▶ Redis (:6379)
+        </div>
+        <div class="expected">
+          <strong>Output mong đợi:</strong> <code>/health</code> trả về <code>200 OK</code>, <code>POST /ask</code> trả về câu trả lời JSON. Vẽ lại sơ đồ 3 service và dán kết quả test vào <code>MISSION_ANSWERS.md</code>.
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. OUTPUT -->
+    <section id="output">
+      <h2>4. Tóm tắt Output cần có trong <code>MISSION_ANSWERS.md</code> (Mục Part 2)</h2>
+      <ul>
+        <li>4 câu trả lời của Exercise 2.1.</li>
+        <li>Kết quả gọi container <code>my-agent:develop</code> (Exercise 2.2).</li>
+        <li>Kích thước thật (MB) của <code>my-agent:develop</code> và <code>my-agent:advanced</code> + <strong>% chênh lệch</strong> (Exercise 2.3).</li>
+        <li>Sơ đồ các service của stack 2.4 và kết quả test qua Nginx (Exercise 2.4).</li>
+      </ul>
+    </section>
+  </div>
+</body>
+</html>

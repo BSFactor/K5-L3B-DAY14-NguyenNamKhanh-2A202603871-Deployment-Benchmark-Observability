@@ -1,0 +1,5 @@
+Chrome headless screenshot of live Grafana dashboard during scale_1 load.
+URL: http://localhost:3000/d/day14-agent-overview?from=now-10m&to=now&kiosk
+Captured with --enable-unsafe-swiftshader to render charts.
+Golden Signals: traffic 59.4 req/s, error rate 1.07%, p95 299.00 ms, in-flight 11, instances 1.
+Values transcribed from the screenshot; detailed Prometheus snapshots are separate time samples.

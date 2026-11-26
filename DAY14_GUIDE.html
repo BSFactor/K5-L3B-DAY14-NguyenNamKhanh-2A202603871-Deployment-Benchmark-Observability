@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Day 14 — Hướng Dẫn Công Việc & Output Mong Đợi (K5)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #273549;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --red: #f87171;
+      --code-bg: #0b1120;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 24px 16px 64px;
+    }
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+    header {
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 32px;
+      margin-bottom: 24px;
+    }
+    header h1 {
+      font-size: 1.85rem;
+      font-weight: 700;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
+    }
+    header p {
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-top: 20px;
+    }
+    .meta-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+    }
+    .meta-card .label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+    .meta-card .value {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-top: 2px;
+    }
+
+    nav.toc {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+    nav.toc a {
+      text-decoration: none;
+      color: var(--accent);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      transition: 0.15s;
+    }
+    nav.toc a:hover {
+      background: var(--surface-2);
+      border-color: var(--accent);
+    }
+
+    section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px 28px;
+      margin-bottom: 24px;
+    }
+    section h2 {
+      font-size: 1.35rem;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--accent);
+    }
+    section h3 {
+      font-size: 1.08rem;
+      margin: 18px 0 8px;
+      color: var(--text);
+    }
+    p, li {
+      color: #cbd5e1;
+      font-size: 0.95rem;
+    }
+    ul, ol {
+      padding-left: 20px;
+      margin-bottom: 12px;
+    }
+    li { margin-bottom: 6px; }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      background: var(--code-bg);
+      color: #7dd3fc;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 0.86em;
+    }
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      overflow-x: auto;
+      margin: 10px 0 14px;
+      font-size: 0.85rem;
+      line-height: 1.5;
+      color: #e2e8f0;
+    }
+
+    .alert {
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin: 14px 0;
+      border-left: 4px solid;
+      background: rgba(15, 23, 42, 0.6);
+    }
+    .alert-warn { border-color: var(--amber); }
+    .alert-danger { border-color: var(--red); }
+    .alert-info { border-color: var(--accent); }
+    .alert-success { border-color: var(--green); }
+    .alert strong { display: block; margin-bottom: 4px; color: var(--text); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0;
+      font-size: 0.9rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 600;
+    }
+    tr:nth-child(even) td {
+      background: rgba(15, 23, 42, 0.25);
+    }
+
+    .cp-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+    }
+    .cp-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .cp-title {
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .badge-time { background: rgba(56, 189, 248, 0.15); color: var(--accent); border: 1px solid rgba(56, 189, 248, 0.35); }
+    .badge-pts { background: rgba(52, 211, 153, 0.15); color: var(--green); border: 1px solid rgba(52, 211, 153, 0.35); }
+    .badge-hot { background: rgba(251, 191, 36, 0.15); color: var(--amber); border: 1px solid rgba(251, 191, 36, 0.35); }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 768px) {
+      .two-col { grid-template-columns: 1fr; }
+    }
+    .box {
+      background: rgba(15, 23, 42, 0.5);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+    .box h4 {
+      font-size: 0.88rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 8px;
+    }
+    .box.tasks h4 { color: var(--accent); }
+    .box.output h4 { color: var(--green); }
+
+    .checklist-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.4);
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+    .checklist-item input {
+      margin-top: 4px;
+      width: 16px;
+      height: 16px;
+      accent-color: var(--green);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Day 14 — Deployment, Benchmark &amp; Observability (Lớp K5)</h1>
+      <p>Tổng hợp toàn bộ công việc phải làm, lưu ý quan trọng và <strong>Output mong đợi</strong> cho từng mốc (CP0 → CP8) dựa trên <code>README.md</code>, <code>CHECKPOINTS.md</code>, <code>SUBMISSION.md</code>, <code>RUBRIC.md</code> và <code>RULES.md</code>.</p>
+      <div class="meta-grid">
+        <div class="meta-card">
+          <div class="label">Hình thức &amp; Thời lượng</div>
+          <div class="value">Cá nhân · 4 giờ tại lớp</div>
+        </div>
+        <div class="meta-card">
+          <div class="label">Deadline</div>
+          <div class="value">23h59 (GMT+7) ngày lab</div>
+        </div>
+        <div class="meta-card">
+          <div class="label">Thang điểm</div>
+          <div class="value">120 thô → 100 (Đạt ≥ 70/100)</div>
+        </div>
+        <div class="meta-card">
+          <div class="label">Bài nộp</div>
+          <div class="value">Link repo Public trên LMS</div>
+        </div>
+      </div>
+    </header>
+
+    <nav class="toc">
+      <a href="#luu-y">⚠️ Lưu ý K5 &amp; Luật</a>
+      <a href="#checkpoints">🗺️ Lộ trình CP0 → CP8</a>
+      <a href="#rubric">📊 Bảng điểm (Rubric)</a>
+      <a href="#submission">📦 Cấu trúc nộp bài</a>
+      <a href="#checklist">✅ Tự kiểm tra</a>
+    </nav>
+
+    <section id="luu-y">
+      <h2>⚠️ Lưu ý quan trọng cho lớp K5 &amp; Luật Lab</h2>
+      <div class="alert alert-danger">
+        <strong>Tuyệt đối không làm:</strong>
+        <ul>
+          <li>Không sửa <code>06-lab-complete/check_production_ready.py</code> (bị <strong>0 điểm Part 6</strong>) và không sửa đáp án trong <code>golden_dataset.jsonl</code>.</li>
+          <li>Không commit <code>.env</code>, <code>AGENT_API_KEY</code> thật, token Railway/Render (trừ <strong>10 điểm</strong> và phải revoke key).</li>
+          <li>Không để repo Private (không chấm). Không ghi email, số điện thoại vào bài.</li>
+          <li>Không bịa số đo bằng AI — mọi con số trong <code>BENCHMARK_REPORT.md</code> phải khớp với file JSON/CSV đã nộp.</li>
+        </ul>
+      </div>
+      <div class="alert alert-warn">
+        <strong>Khác biệt của lớp K5 so với tài liệu gốc:</strong>
+        <ul>
+          <li><strong>Code Part 6</strong> làm trực tiếp trong <code>06-lab-complete/</code> (bỏ qua cây thư mục <code>app/</code> ở gốc repo).</li>
+          <li><strong>Windows:</strong> Phải chạy Python trong <strong>WSL2</strong> (<code>python -c "import os; print(os.name)"</code> phải ra <code>posix</code>), nếu không <code>SIGTERM</code> sẽ fail và không đạt <code>PASS 12/12</code>.</li>
+          <li><strong>Docker Compose:</strong> Tạo file rỗng <code>touch .env.local</code> trong <code>02-docker/production/</code> và <code>05-scaling-reliability/production/</code>. Dùng cờ <code>-p</code> riêng cho mỗi bài (vd: <code>-p k5-day14-scaling</code>, <code>-p k5-day14-observability</code>) để tránh đụng image/container.</li>
+          <li><strong>Dùng AI:</strong> Được phép dùng nhưng phải ghi lại vào cuối <code>MISSION_ANSWERS.md</code> mục <strong>AI log</strong>.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="checkpoints">
+      <h2>🗺️ Chi tiết Công việc &amp; Output mong đợi (CP0 → CP8)</h2>
+
+      <!-- CP0 -->
+      <div class="cp-card">
+        <div class="cp-header">
+          <span class="cp-title">CP0 · Setup môi trường &amp; Repo</span>
+          <div>
+            <span class="badge badge-time">0:00 → 0:10 (10')</span>
+          </div>
+        </div>
+        <div class="two-col">
+          <div class="box tasks">
+            <h4>Công việc phải làm</h4>
+            <ul>
+              <li>Fork repo đề bài về GitHub cá nhân, để chế độ <strong>Public</strong>.</li>
+              <li>Đổi tên repo thành: <code>K5-&lt;L3A|L3B&gt;-DAY14-HoVaTen-MSSV-Deployment-Benchmark-Observability</code>.</li>
+              <li>Clone bản fork về máy.</li>
+              <li>Kiểm tra <code>python --version</code> (3.11+), <code>docker compose version</code>, và chạy thử <code>docker run --rm hello-world</code>.</li>
+            </ul>
+          </div>
+          <div class="box output">
+            <h4>Output mong đợi</h4>
+            <ul>
+              <li>Repo GitHub Public đúng chuẩn tên.</li>
+              <li>Thư mục code đã clone về máy, Docker &amp; Python 3.11+ hoạt động bình thường.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- CP1 -->
+      <div class="cp-card">
+        <div class="cp-header">
+          <span class="cp-title">CP1 · Localhost vs Production (Part 1)</span>
+          <div>
+            <span class="badge badge-time">0:10 → 0:30 (20')</span>
+            <span class="badge badge-pts">8 điểm</span>
+          </div>
+        </div>
+        <div class="two-col">
+          <div class="box tasks">
+            <h4>Công việc phải làm</h4>
+            <ul>
+              <li>Làm Exercise 1.1–1.3 trong <code>01-localhost-vs-production/</code>.</li>
+              <li>Chạy thử bản <code>develop</code> và gọi bằng query: <code>curl -X POST "http://localhost:8000/ask?question=Hello"</code> (không gửi JSON).</li>
+              <li>So sánh <code>develop/app.py</code> với <code>production/app.py</code>. Tắt server cũ trước khi sang phần mới.</li>
+            </ul>
+          </div>
+          <div class="box output">
+            <h4>Output mong đợi</h4>
+            <ul>
+              <li>Mục <strong>Part 1</strong> trong <code>MISSION_ANSWERS.md</code> gồm:
+                <ul>
+                  <li>Ít nhất <strong>5 anti-pattern</strong> tìm thấy (kèm dòng code minh họa).</li>
+                  <li>Kết quả gọi thành công bản <code>develop</code>.</li>
+                  <li>Bảng so sánh <code>develop</code> vs <code>production</code> có cột giải thích.</li>
+                </ul>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- CP2 -->
+      <div class="cp-card">
+        <div class="cp-header">
+          <span class="cp-title">CP2 · Docker &amp; Containerization (Part 2)</span>
+          <div>
+            <span class="badge badge-time">0:30 → 1:00 (30')</span>
+            <span class="badge badge-pts">8 điểm</span>
+          </div>
+        </div>
+        <div class="two-col">
+          <div class="box tasks">
+            <h4>Công việc phải làm</h4>
+            <ul>
+              <li>Làm Exercise 2.1–2.4 trong <code>02-docker/</code>.</li>
+              <li>Build 2 image <strong>từ gốc repo</strong>:
+                <pre>docker build -f 02-docker/develop/Dockerfile -t my-agent:develop .
+docker build -f 02-docker/production/Dockerfile -t my-agent:advanced .</pre>
+              </li>
+              <li>Đo kích thước 2 image bằng <code>docker images</code>.</li>
+              <li>Tạo <code>touch 02-docker/production/.env.local</code>, chạy stack Docker Compose (2.4) và test qua Nginx.</li>
+            </ul>
+          </div>
+          <div class="box output">
+            <h4>Output mong đợi</h4>
+            <ul>
+              <li>Mục <strong>Part 2</strong> trong <code>MISSION_ANSWERS.md</code> gồm:
+                <ul>
+                  <li>4 câu trả lời của Exercise 2.1.</li>
+                  <li>Kết quả gọi container.</li>
+                  <li>Kích thước image <code>develop</code> và <code>advanced</code> (MB thật bạn đo được) + <strong>% chênh lệch</strong>.</li>
+                  <li>Sơ đồ các service của stack 2.4 và kết quả test qua Nginx.</li>
+                </ul>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- CP3 -->
+      <div class="cp-card">
+        <div class="cp-header">
+          <span class="cp-title">CP3 · API Security (Part 4)</span>
+          <div>
+            <span class="badge badge-time">1:00 → 1:25 (25')</span>
+            <span class="badge badge-pts">8 điểm</span>
+          </div>
+        </div>
+        <div class="two-col">
+          <div class="box tasks">
+            <h4>Công việc phải làm</h4>
+            <ul>
+              <li>Làm Exercise 4.1–4.4 trong <code>04-api-gateway/</code>.</li>
+              <li>Bản develop: chạy <code>AGENT_API_KEY=secret-key-123 python app.py</code>.</li>
+              <li>Bản production: tắt develop, cài <code>requirements.txt</code>, lấy JWT token tại <code>POST /auth/token</code> với user <code>student</code> / <code>demo123</code> (giới hạn 10 req/phút).</li>
+              <li>Chạy vòng lặp <code>curl -i</code> với token đó để kích hoạt rate limit <code>429</code>.</li>
+            </ul>
+          </div>
+          <div class="box output">
+            <h4>Output mong đợi</h4>
+            <ul>
+              <li>Mục <strong>Part 4</strong> trong <code>MISSION_ANSWERS.md</code> gồm:
+                <ul>
+                  <li>Output <code>curl -i</code> cho cả 3 mã HTTP: <strong>401</strong>, <strong>200</strong>, <strong>429</strong> (nhớ <strong>che token</strong> trước khi dán).</li>
+                  <li>Giải thích cách hoạt động của <strong>cost guard</strong> (bảo vệ tiền) vs <strong>rate limit</strong> (bảo vệ tốc độ).</li>
+                </ul>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- CP4 -->
+      <div class="cp-card">
+        <div class="cp-header">
+          <span class="cp-title">CP4 · Scaling &amp; Reliability (Part 5)</span>
+          <div>
+            <span class="badge badge-time">1:25 → 1:45 (20')</span>
+            <span class="badge badge-pts">8 điểm</span>
+          </div>
+        </div>
+        <div class="two-col">
+          <div class="box tasks">
+            <h4>Công việc phải làm</h4>
+            <ul>
+              <li>Làm Exercise 5.1–5.5 trong <code>05-scaling-reliability/</code>.</li>
+              <li>Trong <code>05-scaling-reliability/production/</code>: tạo <code>touch .env.local</code>.</li>
+              <li>Chạy scale 3 instance (cổng <strong>8080</strong>, endpoint <code>POST /chat</code>):
+                <pre>docker compose -p k5-day14-scaling up -d --build --scale agent=3
+python test_stateless.py
+docker compose -p k5-day14-scaling down</pre>
+              </li>
+            </ul>
+          </div>
+          <div class="box output">
+            <h4>Output mong đợi</h4>
+            <ul>
+              <li>Mục <strong>Part 5</strong> trong <code>MISSION_ANSWERS.md</code> gồm:
+                <ul>
+                  <li>Giải thích sự khác nhau giữa <code>/health</code> (liveness) và <code>/ready</code> (readiness).</li>
+                  <li>Giải thích vì sao state lưu trong RAM bị hỏng khi chạy nhiều instance.</li>
+                  <li>Kết quả chạy <code>test_stateless.py</code> và giải thích.</li>
+                </ul>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- CP5 -->
+      <div class="cp-card" style="border-color: var(--amber);">
+        <div class="cp-header">
+          <span class="cp-title">CP5 · Final Project (Part 6) — Trọng tâm nhiều điểm nhất</span>
+          <div>
+            <span class="badge badge-time">1:50 → 2:50 (60')</span>
+            <span class="badge badge-pts">50/60 điểm (+10đ deploy ở CP6)</span>
+            <span class="badge badge-hot">Ưu tiên số 1</span>
+          </div>
+        </div>
+        <div class="two-col">
+          <div class="box tasks">
+            <h4>Công việc phải làm</h4>
+            <ul>
+              <li>Làm trực tiếp trong <code>06-lab-complete/</code>, hoàn thành tất cả các chỗ <code>TODO</code> theo thứ tự gợi ý trong <code>06-lab-complete/README.md</code>.</li>
+              <li>Các thành phần cần hoàn thiện:
+                <ul>
+                  <li><code>POST /ask</code> trả lời đúng &amp; xử lý lỗi rõ ràng (không lộ stack trace).</li>
+                  <li><code>Dockerfile</code> multi-stage (&lt; 500 MB) + <code>docker-compose.yml</code> (agent + Redis).</li>
+                  <li>Cấu hình qua biến môi trường, không hardcode secret.</li>
+                  <li>API Key (<code>X-API-Key</code> → 401), Rate limit trong Redis (→ 429), Cost guard (→ 402).</li>
+                  <li><code>/health</code> (200 kể cả khi Redis chết), <code>/ready</code> (503 khi mất Redis), Graceful shutdown (SIGTERM), Stateless.</li>
+                  <li>File config deploy: <code>railway.toml</code> hoặc <code>render.yaml</code>.</li>
+                </ul>
+              </li>
+              <li>Chạy kiểm tra: <code>python check_production_ready.py --static-only</code> sớm, sau đó chạy bản đầy đủ <code>python check_production_ready.py</code>.</li>
+            </ul>
+          </div>
+          <div class="box output">
+            <h4>Output mong đợi</h4>
+            <ul>
+              <li>Code hoàn chỉnh trong <code>06-lab-complete/</code>.</li>
+              <li>Lệnh <code>python check_production_ready.py</code> (có Docker) báo <strong><code>PASS 12/12</code></strong>.</li>
+              <li>Dán phần <strong>"📋 Checklist Deliverable"</strong> từ output script vào <code>MISSION_ANSWERS.md</code>.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- CP6 -->
+      <div class="cp-card">
+        <div class="cp-header">
+          <span class="cp-title">CP6 · Cloud Deployment (Part 3 + 10đ Part 6)</span>
+          <div>
+            <span class="badge badge-time">2:50 → 3:15 (25')</span>
+            <span class="badge badge-pts">8đ Part 3 + 10đ Part 6</span>
+          </div>
+        </div>
+        <div class="two-col">
+          <div class="box tasks">
+            <h4>Công việc phải làm</h4>
+            <ul>
+              <li>Deploy chính thư mục <code>06-lab-complete/</code> lên <strong>Railway</strong> (Exercise 3.1) hoặc <strong>Render</strong> (Exercise 3.2).</li>
+              <li>Tạo Redis trên cloud, cấu hình biến môi trường <code>REDIS_URL</code> và <code>AGENT_API_KEY</code> trên dashboard nền tảng.</li>
+              <li>Chạy 4 lệnh tự kiểm tra với <code>$BASE</code> (URL public) và <code>$AGENT_API_KEY</code>:
+                <pre>curl -sS -o /dev/null -w '%{http_code}\n' "$BASE/health"   # 200
+curl -sS -o /dev/null -w '%{http_code}\n' "$BASE/ready"    # 200
+curl -sS -o /dev/null -w '%{http_code}\n' -X POST "$BASE/ask" -H 'Content-Type: application/json' -d '{"question":"Hello"}'   # 401
+curl -sS -o /dev/null -w '%{http_code}\n' -X POST "$BASE/ask" -H 'Content-Type: application/json' -H "X-API-Key: $AGENT_API_KEY" -d '{"question":"Hello"}'   # 200</pre>
+              </li>
+              <li>Đọc <code>cloudbuild.yaml</code> và <code>service.yaml</code> trong <code>03-cloud-deployment/production-cloud-run/</code> (Exercise 3.3, không cần deploy).</li>
+            </ul>
+          </div>
+          <div class="box output">
+            <h4>Output mong đợi</h4>
+            <ul>
+              <li>File <code>DEPLOYMENT.md</code> ở gốc repo (URL public, lệnh test, biến môi trường đã đặt).</li>
+              <li>3 ảnh chụp trong <code>screenshots/</code>: <code>dashboard.png</code>, <code>running.png</code>, <code>test.png</code>.</li>
+              <li>Mục <strong>Part 3</strong> trong <code>MISSION_ANSWERS.md</code> gồm: URL public, so sánh <code>railway.toml</code> vs <code>render.yaml</code> (3đ), và 3–5 dòng mô tả pipeline Cloud Run (1đ).</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- CP7 -->
+      <div class="cp-card">
+        <div class="cp-header">
+          <span class="cp-title">CP7 · Benchmark Local (Part 7 — Bước 1)</span>
+          <div>
+            <span class="badge badge-time">3:15 → 4:00 (45')</span>
+            <span class="badge badge-pts">9 điểm (4đ Load + 5đ Eval)</span>
+          </div>
+        </div>
+        <div class="two-col">
+          <div class="box tasks">
+            <h4>Công việc phải làm</h4>
+            <ul>
+              <li>Từ gốc repo, tạo file báo cáo 1 lần:
+                <code>cp -n 06-lab-complete/benchmark-observability/BENCHMARK_REPORT_TEMPLATE.md BENCHMARK_REPORT.md</code></li>
+              <li>Bật agent v1 (cổng 8001) và v2 (cổng 8002) trong <code>06-lab-complete/benchmark-observability/develop/</code>.</li>
+              <li>Chạy load test 4 mức concurrency (<code>1, 10, 50, 100</code>) với <code>--requests 300</code> lưu ra <code>reports/load_v2_c*.json</code>.</li>
+              <li>Chạy so sánh <code>MOCK_SLOW_RATE</code> = <code>0</code>, <code>0.03</code>, <code>0.1</code> (300 req, concurrency 20) lưu ra <code>reports/load_v2_slow_*.json</code>.</li>
+              <li>Chạy eval v1 và v2 (<code>--out reports/eval_v1.json</code>, <code>reports/eval_v2.json</code>).</li>
+              <li>Sửa <code>KNOWLEDGE_BASE</code> trong <code>develop/utils/mock_llm.py</code>, khởi động lại v2, chạy:
+                <pre>python eval/run_eval.py --url http://localhost:8002 --min-accuracy 1.0 --baseline reports/eval_v2.json --out reports/eval_v2_fixed.json</pre>
+              </li>
+            </ul>
+          </div>
+          <div class="box output">
+            <h4>Output mong đợi</h4>
+            <ul>
+              <li>Lệnh eval cuối in <code>Quality gate ... ✅ PASS</code> (23/23 câu đúng, không regression).</li>
+              <li>10 file JSON trong <code>develop/reports/</code>: <code>load_v2_c1.json</code>, <code>c10</code>, <code>c50</code>, <code>c100</code>, <code>load_v2_slow_0.json</code>, <code>0.03</code>, <code>0.1</code>, <code>eval_v1.json</code>, <code>eval_v2.json</code>, <code>eval_v2_fixed.json</code>.</li>
+              <li><code>BENCHMARK_REPORT.md</code> ở gốc repo bắt đầu được điền số liệu &amp; giải thích CI quality gate.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- CP8 -->
+      <div class="cp-card">
+        <div class="cp-header">
+          <span class="cp-title">CP8 · Observability Stack &amp; Nộp bài (Part 7 — Bước 2)</span>
+          <div>
+            <span class="badge badge-time">Sau giờ lab → Trước 23h59</span>
+            <span class="badge badge-pts">11 điểm (4đ Stack + 3đ Trace + 4đ Alert)</span>
+          </div>
+        </div>
+        <div class="two-col">
+          <div class="box tasks">
+            <h4>Công việc phải làm</h4>
+            <ul>
+              <li>Trong <code>06-lab-complete/benchmark-observability/production/</code>, bật stack &amp; chạy Locust headless để xuất CSV:
+                <pre>docker compose -p k5-day14-observability up -d --build --scale agent=1
+docker compose -p k5-day14-observability run --rm locust -f /mnt/locust/locustfile.py --host http://nginx --headless -u 100 -r 10 -t 2m --csv /mnt/results/scale_1
+docker compose -p k5-day14-observability up -d --scale agent=3
+docker compose -p k5-day14-observability run --rm locust -f /mnt/locust/locustfile.py --host http://nginx --headless -u 100 -r 10 -t 2m --csv /mnt/results/scale_3</pre>
+              </li>
+              <li>Mở Grafana chụp dashboard khi có tải.</li>
+              <li>Mở Jaeger tìm 1 trace chậm &amp; 1 trace lỗi, chép kèm dòng log JSON có cùng <code>trace_id</code>.</li>
+              <li>Gây lỗi/tải để ít nhất <strong>2 alert cùng firing</strong> trên Prometheus, ghi thời gian tới lúc firing và chụp ảnh trang Alerts.</li>
+              <li>Dọn stack sau khi xong: <code>docker compose -p k5-day14-observability down -v</code>.</li>
+              <li>Copy file JSON và CSV ra gốc repo:
+                <pre>mkdir -p reports benchmark-results
+cp -r 06-lab-complete/benchmark-observability/develop/reports/. reports/
+cp -r 06-lab-complete/benchmark-observability/production/benchmark-results/. benchmark-results/</pre>
+              </li>
+            </ul>
+          </div>
+          <div class="box output">
+            <h4>Output mong đợi</h4>
+            <ul>
+              <li><code>BENCHMARK_REPORT.md</code> điền đầy đủ mọi bảng và câu trả lời (khớp 100% với JSON/CSV).</li>
+              <li><code>benchmark-results/scale_1_stats.csv</code> và <code>scale_3_stats.csv</code>.</li>
+              <li>4 ảnh trong <code>screenshots/</code>: <code>grafana-dashboard.png</code>, <code>jaeger-slow-trace.png</code>, <code>jaeger-error-trace.png</code>, <code>prometheus-alert-firing.png</code>.</li>
+              <li>Commit &amp; push toàn bộ lên GitHub trước 23h59, nộp link repo lên LMS.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="rubric">
+      <h2>📊 Bảng Phân Bổ Điểm (Tổng thô 120 → Quy về 100)</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Hạng mục</th>
+            <th>Điểm</th>
+            <th>Checkpoint</th>
+            <th>Bằng chứng chấm điểm</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Part 1 — Localhost vs Production</td><td>8</td><td>CP1</td><td><code>MISSION_ANSWERS.md</code> mục Part 1</td></tr>
+          <tr><td>Part 2 — Docker</td><td>8</td><td>CP2</td><td><code>MISSION_ANSWERS.md</code> mục Part 2 (có số MB đo được)</td></tr>
+          <tr><td>Part 3 — Cloud Deployment</td><td>8</td><td>CP6</td><td><code>MISSION_ANSWERS.md</code> mục Part 3, URL public chạy được</td></tr>
+          <tr><td>Part 4 — API Security</td><td>8</td><td>CP3</td><td><code>MISSION_ANSWERS.md</code> mục Part 4 (output 401 / 200 / 429)</td></tr>
+          <tr><td>Part 5 — Scaling &amp; Reliability</td><td>8</td><td>CP4</td><td><code>MISSION_ANSWERS.md</code> mục Part 5</td></tr>
+          <tr><td><strong>Part 6 — Final Project</strong></td><td><strong>60</strong></td><td>CP5, CP6</td><td><code>06-lab-complete/</code> báo <code>PASS 12/12</code>; <code>DEPLOYMENT.md</code>; 3 ảnh deploy</td></tr>
+          <tr><td>Part 7 — Load test &amp; SLO</td><td>4</td><td>CP7</td><td>Bảng 4 mức concurrency; so sánh <code>MOCK_SLOW_RATE</code></td></tr>
+          <tr><td>Part 7 — Eval &amp; quality gate</td><td>5</td><td>CP7</td><td>v1 vs v2; v2 đạt 23/23; giải thích exit code CI</td></tr>
+          <tr><td>Part 7 — Observability stack</td><td>4</td><td>CP8</td><td>Ảnh Grafana có tải; trả lời Exercise 7.4</td></tr>
+          <tr><td>Part 7 — Tracing</td><td>3</td><td>CP8</td><td>Ảnh trace chậm &amp; lỗi; <code>trace_id</code> khớp log JSON</td></tr>
+          <tr><td>Part 7 — Alerts &amp; chaos</td><td>4</td><td>CP8</td><td>Ảnh <code>prometheus-alert-firing.png</code> thấy ≥ 2 alert firing</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="submission">
+      <h2>📦 Cấu trúc thư mục phải nộp trên GitHub</h2>
+      <pre>K5-L3B-DAY14-HoVaTen-MSSV-Deployment-Benchmark-Observability/
+├── MISSION_ANSWERS.md          # Part 1–5 + output check_production_ready.py + AI log
+├── DEPLOYMENT.md               # URL public, lệnh test, biến môi trường đã đặt
+├── BENCHMARK_REPORT.md         # Part 7 (copy từ BENCHMARK_REPORT_TEMPLATE.md rồi điền)
+├── reports/                    # Part 7 — 10 file JSON của load test và eval
+│   ├── load_v2_c1.json … load_v2_c100.json
+│   ├── load_v2_slow_0.json, load_v2_slow_0.03.json, load_v2_slow_0.1.json
+│   ├── eval_v1.json, eval_v2.json, eval_v2_fixed.json
+├── benchmark-results/          # Part 7 — CSV của Locust
+│   ├── scale_1_stats.csv
+│   └── scale_3_stats.csv
+├── screenshots/                # Tổng cộng 7 ảnh
+│   ├── dashboard.png  running.png  test.png                         # Part 3 / 6
+│   └── grafana-dashboard.png  jaeger-slow-trace.png
+│       jaeger-error-trace.png  prometheus-alert-firing.png          # Part 7
+└── 06-lab-complete/            # Part 6 — code đã sửa hết TODO, PASS 12/12</pre>
+    </section>
+
+    <section id="checklist">
+      <h2>✅ Checklist Tự Kiểm Tra Trước Khi Nộp</h2>
+      <label class="checklist-item"><input type="checkbox" /> <span>Tên repo đúng mẫu, repo ở chế độ <strong>Public</strong> (mở ẩn danh không bị 404).</span></label>
+      <label class="checklist-item"><input type="checkbox" /> <span>Trong <code>06-lab-complete/</code>: <code>python check_production_ready.py</code> báo <code>PASS 12/12</code>.</span></label>
+      <label class="checklist-item"><input type="checkbox" /> <span><code>MISSION_ANSWERS.md</code> trả lời đủ Part 1–5, có dán output script chấm và mục <strong>AI log</strong>.</span></label>
+      <label class="checklist-item"><input type="checkbox" /> <span><code>DEPLOYMENT.md</code> có URL public chạy đúng 4 lệnh tự kiểm ở CP6 (200, 200, 401, 200).</span></label>
+      <label class="checklist-item"><input type="checkbox" /> <span><code>BENCHMARK_REPORT.md</code> điền đủ; <code>reports/</code> (10 JSON), <code>benchmark-results/</code> (2 CSV) và 7 ảnh trong <code>screenshots/</code> có mặt.</span></label>
+      <label class="checklist-item"><input type="checkbox" /> <span>Mọi con số trong <code>BENCHMARK_REPORT.md</code> khớp hoàn toàn với file JSON/CSV.</span></label>
+      <label class="checklist-item"><input type="checkbox" /> <span>Không có <code>.env</code> hay secret trong lịch sử commit (<code>git log --all --oneline -- '*.env' '.env'</code> không in gì).</span></label>
+      <label class="checklist-item"><input type="checkbox" /> <span>Không có email, số điện thoại cá nhân trong bài.</span></label>
+    </section>
+  </div>
+</body>
+</html>

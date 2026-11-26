@@ -1,0 +1,25 @@
+{
+  "checked_at": "2026-11-26T10:34:36.442865+00:00",
+  "project_id": "0491c1c0-350e-4397-82b1-a1bf7b7707c8",
+  "project_name": "day14-production-agent",
+  "services": [
+    {
+      "name": "Redis",
+      "service_id": "e67a6970-9f63-422f-b268-abe639f6eb0a",
+      "environment": "production",
+      "deployment_id": "3b05e2f3-7ee4-404c-a775-3bdef54a6a8a",
+      "status": "SUCCESS",
+      "domains": []
+    },
+    {
+      "name": "agent",
+      "service_id": "cbdd18c0-b4fc-4d1d-a2f7-4e0a53f8b04e",
+      "environment": "production",
+      "deployment_id": "23ae9616-87e9-4e0f-a372-e1d6b79ec5bc",
+      "status": "SUCCESS",
+      "domains": [
+        "agent-production-cb2de33a.up.railway.app"
+      ]
+    }
+  ]
+}

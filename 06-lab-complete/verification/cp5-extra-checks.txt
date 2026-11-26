@@ -1,0 +1,3 @@
+PASS: 4 invalid inputs -> 422; missing/wrong API key -> 401
+PASS: 40 concurrent requests, 2 workers -> exactly 5 HTTP 200 + 35 HTTP 429; Retry-After present
+PASS: Redis down -> /health 200, /ready 503, authenticated /ask 503

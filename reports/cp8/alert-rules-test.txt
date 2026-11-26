@@ -1,0 +1,3 @@
+Command: docker run --rm -v "$PWD/prometheus:/p:ro" --entrypoint promtool prom/prometheus:v3.16.0 test rules /p/alert_rules_test.yml
+Processing test file: /p/alert_rules_test.yml
+  SUCCESS

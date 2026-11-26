@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CP6 — Hướng Dẫn Chi Tiết Part 3: Cloud Deployment</title>
+  <style>
+    :root {
+      --bg: #0f172a; --surface: #1e293b; --surface-2: #273549;
+      --border: #334155; --text: #f1f5f9; --muted: #94a3b8;
+      --accent: #38bdf8; --accent-2: #818cf8;
+      --green: #34d399; --amber: #fbbf24; --red: #f87171;
+      --code-bg: #0b1120;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.65; padding: 24px 16px 64px; }
+    .container { max-width: 1040px; margin: 0 auto; }
+    header { background: linear-gradient(135deg,#1e293b,#0f172a); border: 1px solid var(--border); border-radius: 16px; padding: 26px 30px; margin-bottom: 20px; }
+    header h1 { font-size: 1.7rem; background: linear-gradient(90deg,var(--accent),var(--accent-2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 8px; }
+    header p { color: var(--muted); font-size: 0.95rem; }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .badge { padding: 4px 11px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; background: rgba(56,189,248,.15); color: var(--accent); border: 1px solid rgba(56,189,248,.35); }
+    .badge.green { background: rgba(52,211,153,.15); color: var(--green); border-color: rgba(52,211,153,.35); }
+    .badge.amber { background: rgba(251,191,36,.15); color: var(--amber); border-color: rgba(251,191,36,.35); }
+    section { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 24px 28px; margin-bottom: 20px; }
+    section h2 { font-size: 1.25rem; color: var(--accent); margin-bottom: 14px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+    p, li { color: #cbd5e1; font-size: 0.94rem; }
+    ul, ol { padding-left: 20px; margin-bottom: 10px; }
+    li { margin-bottom: 6px; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--code-bg); color: #7dd3fc; padding: 2px 6px; border-radius: 5px; font-size: 0.86em; }
+    pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; overflow-x: auto; margin: 10px 0 12px; font-size: 0.84rem; color: #e2e8f0; line-height: 1.6; }
+    .warn { background: rgba(251,191,36,.08); border-left: 4px solid var(--amber); padding: 12px 16px; border-radius: 8px; margin: 12px 0; }
+    .expected { background: rgba(52,211,153,.08); border-left: 4px solid var(--green); padding: 12px 16px; border-radius: 8px; margin: 12px 0; }
+    table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 0.9rem; }
+    th, td { border: 1px solid var(--border); padding: 10px 12px; text-align: left; vertical-align: top; }
+    th { background: var(--surface-2); color: var(--text); }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>CP6 · Hướng Dẫn Chi Tiết Part 3: Cloud Deployment</h1>
+    <p>Deploy chính Agent Part 6 (<code>06-lab-complete/</code>) lên Cloud (Railway hoặc Render) kèm Redis và biến môi trường, có URL public chạy được.</p>
+    <div class="badges">
+      <span class="badge">Thời gian: 2:50 → 3:15 (25 phút)</span>
+      <span class="badge green">Điểm: 8đ Part 3 + 10đ Deployment Part 6 = 18 điểm</span>
+      <span class="badge amber">Deploy từ: 06-lab-complete/</span>
+    </div>
+  </header>
+
+  <section>
+    <h2>1. Lưu ý K5 khi deploy</h2>
+    <div class="warn">
+      <ul>
+        <li><strong>Deploy <code>06-lab-complete/</code></strong>, KHÔNG deploy app mẫu trong <code>03-cloud-deployment/</code>.</li>
+        <li><strong>Cần có Redis trên cloud:</strong> Tạo 1 Redis service trên nền tảng, đặt biến <code>REDIS_URL</code> của service agent trỏ tới Redis đó để <code>/ready</code> trả <code>200</code>.</li>
+        <li><strong>Bảo mật:</strong> Đặt <code>AGENT_API_KEY</code> qua Environment Variables trên dashboard nền tảng, tuyệt đối không hardcode vào code hay commit lên Git.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2>2. Các bước thực hiện</h2>
+    <h3>Cách A — Deploy lên Railway (Exercise 3.1)</h3>
+    <pre>npm i -g @railway/cli
+railway login
+cd 06-lab-complete
+railway init
+# Tạo thêm Redis database trên Railway Dashboard, sau đó set biến môi trường:
+railway variables set AGENT_API_KEY="your-secret-key"
+railway up
+railway domain   # Lấy Public URL</pre>
+
+    <h3>Cách B — Deploy lên Render (Exercise 3.2)</h3>
+    <ul>
+      <li>Push code lên GitHub → vào Render Dashboard → <strong>New → Blueprint</strong> (hoặc Web Service trỏ Root Directory vào <code>06-lab-complete</code>).</li>
+      <li>Tạo Redis (Key Value) trên Render và gán <code>REDIS_URL</code> + <code>AGENT_API_KEY</code> vào Environment Variables.</li>
+    </ul>
+
+    <h3>Kiểm tra URL Public (4 lệnh bắt buộc của CP6)</h3>
+    <pre>BASE="https://your-agent-url.up.railway.app"
+AGENT_API_KEY="your-secret-key"
+
+curl -sS -o /dev/null -w '%{http_code}\n' "$BASE/health"   # Phải ra 200
+curl -sS -o /dev/null -w '%{http_code}\n' "$BASE/ready"    # Phải ra 200
+curl -sS -o /dev/null -w '%{http_code}\n' -X POST "$BASE/ask" -H 'Content-Type: application/json' -d '{"question":"Hello"}'   # Phải ra 401
+curl -sS -o /dev/null -w '%{http_code}\n' -X POST "$BASE/ask" -H 'Content-Type: application/json' -H "X-API-Key: $AGENT_API_KEY" -d '{"question":"Hello"}'   # Phải ra 200</pre>
+    <div class="expected">
+      <strong>Kiểm tra thêm bằng script chấm:</strong> Chạy <code>python check_production_ready.py --public-url $BASE</code> trong <code>06-lab-complete/</code>.
+    </div>
+  </section>
+
+  <section>
+    <h2>3. Lý thuyết lấy trọn 8 điểm Part 3</h2>
+    <table>
+      <tr><th>Hạng mục</th><th>Điểm</th><th>Cần làm gì</th></tr>
+      <tr><td>Nền tảng chính (3.1 hoặc 3.2)</td><td>4đ</td><td>URL public chạy đúng 4 lệnh tự kiểm ở trên (200, 200, 401, 200).</td></tr>
+      <tr><td>Nền tảng còn lại</td><td>3đ</td><td>Deploy thêm nền tảng kia, <strong>HOẶC</strong> viết đoạn so sánh <code>railway.toml</code> vs <code>render.yaml</code> vào <code>MISSION_ANSWERS.md</code> (khác nhau về cấu trúc khai báo, cách định nghĩa Redis/env, blueprint vs CLI).</td></tr>
+      <tr><td>Exercise 3.3 — Cloud Run</td><td>1đ</td><td>Đọc <code>03-cloud-deployment/production-cloud-run/cloudbuild.yaml</code> và <code>service.yaml</code>, viết 3–5 dòng vào <code>MISSION_ANSWERS.md</code> mô tả các bước pipeline CI/CD (build image → push Artifact Registry/GCR → deploy Cloud Run). Không cần tài khoản GCP.</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2>4. Output cần nộp cho CP6</h2>
+    <ul>
+      <li>File <code>DEPLOYMENT.md</code> ở gốc repo (URL public, nền tảng, lệnh test, danh sách tên biến môi trường đã đặt — KHÔNG ghi giá trị key thật).</li>
+      <li>3 ảnh chụp trong thư mục <code>screenshots/</code>: <code>dashboard.png</code>, <code>running.png</code>, <code>test.png</code> (chụp 4 lệnh trả về 200, 200, 401, 200 mà không lộ key).</li>
+      <li>Mục <strong>Part 3</strong> trong <code>MISSION_ANSWERS.md</code> (URL public + so sánh <code>railway.toml</code> vs <code>render.yaml</code> + mô tả pipeline Cloud Run).</li>
+    </ul>
+  </section>
+</div>
+</body>
+</html>

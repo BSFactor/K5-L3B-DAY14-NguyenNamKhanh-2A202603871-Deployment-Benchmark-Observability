@@ -1,0 +1,180 @@
+{
+  "captured_at": "2026-11-26T14:29:35.756077+00:00",
+  "queries": {
+    "traffic_rps": {
+      "promql": "sum(rate(http_requests_total{job=\"agent\",route=\"/ask\"}[1m]))",
+      "response": {
+        "status": "success",
+        "data": {
+          "resultType": "vector",
+          "result": [
+            {
+              "metric": {},
+              "value": [
+                1795703375.755,
+                "61.76909551757013"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "error_rate": {
+      "promql": "sum(rate(http_requests_total{job=\"agent\",route=\"/ask\",status=~\"5..\"}[1m]))/sum(rate(http_requests_total{job=\"agent\",route=\"/ask\"}[1m]))",
+      "response": {
+        "status": "success",
+        "data": {
+          "resultType": "vector",
+          "result": [
+            {
+              "metric": {},
+              "value": [
+                1795703375.758,
+                "0.009417290974583702"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "p95_seconds": {
+      "promql": "histogram_quantile(0.95,sum by(le)(rate(http_request_duration_seconds_bucket{job=\"agent\",route=\"/ask\"}[1m])))",
+      "response": {
+        "status": "success",
+        "data": {
+          "resultType": "vector",
+          "result": [
+            {
+              "metric": {},
+              "value": [
+                1795703375.762,
+                "0.2937990790300189"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "avg_seconds": {
+      "promql": "sum(rate(http_request_duration_seconds_sum{job=\"agent\",route=\"/ask\"}[1m]))/sum(rate(http_request_duration_seconds_count{job=\"agent\",route=\"/ask\"}[1m]))",
+      "response": {
+        "status": "success",
+        "data": {
+          "resultType": "vector",
+          "result": [
+            {
+              "metric": {},
+              "value": [
+                1795703375.773,
+                "0.23353644522376926"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "rps_by_instance": {
+      "promql": "sum by(instance)(rate(http_requests_total{job=\"agent\",route=\"/ask\"}[1m]))",
+      "response": {
+        "status": "success",
+        "data": {
+          "resultType": "vector",
+          "result": [
+            {
+              "metric": {
+                "instance": "172.19.0.4:8000"
+              },
+              "value": [
+                1795703375.777,
+                "20.75948446674301"
+              ]
+            },
+            {
+              "metric": {
+                "instance": "172.19.0.3:8000"
+              },
+              "value": [
+                1795703375.777,
+                "20.286482949174726"
+              ]
+            },
+            {
+              "metric": {
+                "instance": "172.19.0.2:8000"
+              },
+              "value": [
+                1795703375.777,
+                "20.723128101652392"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "tokens_by_type": {
+      "promql": "sum by(type)(rate(llm_tokens_total{job=\"agent\"}[1m]))",
+      "response": {
+        "status": "success",
+        "data": {
+          "resultType": "vector",
+          "result": [
+            {
+              "metric": {
+                "type": "input"
+              },
+              "value": [
+                1795703375.781,
+                "4734.715780679325"
+              ]
+            },
+            {
+              "metric": {
+                "type": "output"
+              },
+              "value": [
+                1795703375.781,
+                "2470.7820302771806"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "instances_up": {
+      "promql": "sum(up{job=\"agent\"})",
+      "response": {
+        "status": "success",
+        "data": {
+          "resultType": "vector",
+          "result": [
+            {
+              "metric": {},
+              "value": [
+                1795703375.784,
+                "3"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "cost_usd_hour": {
+      "promql": "sum(rate(llm_cost_usd_total{job=\"agent\"}[5m]))*3600",
+      "response": {
+        "status": "success",
+        "data": {
+          "resultType": "vector",
+          "result": [
+            {
+              "metric": {},
+              "value": [
+                1795703375.787,
+                "1.84210836598736"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}
